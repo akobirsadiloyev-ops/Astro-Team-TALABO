@@ -1,0 +1,30 @@
+{% comment %}
+«Yo'l ko'rsatuvchi»: bitta ko'nikma bir pog'ona ko'tarilsa nechta vakansiya {{ pass_percent }}% dan o'tadi.
+Hamma son jobs.analysis.guide() da bazadan sanaladi, qo'lda yozilmaydi.
+{% endcomment %}
+{% if g.total %}
+<section class="rounded-card border border-teal/30 bg-white p-4 mb-4 shadow-sm" data-guide aria-labelledby="guide-title">
+  <p id="guide-title" class="text-xs font-semibold uppercase tracking-wider text-teal">Yo'l ko'rsatuvchi</p>
+  {% if g.best %}
+    <p class="mt-1 text-lg font-semibold">{{ g.best.skill.name }}: {{ g.best.level_label }} → {{ g.best.target_label }}</p>
+    <p class="mt-1 text-sm">
+      Shunda yana <strong data-guide-gained>{{ g.best.gained|length }} ta</strong> vakansiyada moslik {{ pass_percent }}% va undan yuqori bo'ladi:
+      <strong data-guide-total>{{ g.passing }} → {{ g.after }} ta</strong>.
+    </p>
+    <ul class="mt-2 space-y-0.5 text-sm text-navy/70">
+      {% for v in g.best.gained %}<li><span class="text-ok font-bold">✓</span> {{ v.title }}</li>{% endfor %}
+    </ul>
+    {% if g.options|length > 1 %}
+      <p class="mt-2 text-xs text-navy/60">Yana:
+        {% for o in g.options|slice:"1:3" %}{{ o.skill.name }} {{ o.level_label }} → {{ o.target_label }}: +{{ o.gained|length }} ta{% if not forloop.last %}; {% endif %}{% endfor %}
+      </p>
+    {% endif %}
+    <a href="{{ g.best.plan_url }}" class="btn btn-primary w-full mt-3">AI o'quv rejasini tuzish</a>
+  {% elif g.passing == g.total %}
+    <p class="mt-1 text-sm"><span class="text-ok font-bold">✓</span> Barcha {{ g.total }} ta vakansiyada moslik {{ pass_percent }}% va undan yuqori.</p>
+  {% else %}
+    <p class="mt-1 text-sm">Bitta ko'nikmani bir pog'ona ko'tarish hozircha yangi vakansiyani {{ pass_percent }}% ga chiqarmaydi. Vakansiya tahlilini oching.</p>
+  {% endif %}
+  <p class="mt-2 text-xs text-navy/50">Hozir {{ pass_percent }}% va undan yuqori: {{ g.total }} tadan {{ g.passing }} ta. Son bazadan sanaldi, ishonch balli o'zgarmaydi deb olindi.</p>
+</section>
+{% endif %}

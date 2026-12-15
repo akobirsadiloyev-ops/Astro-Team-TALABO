@@ -15,8 +15,10 @@ from django.utils import timezone
 
 from .models import AuditLog, ProctorSession
 
-CODE_STEP_SECONDS = 60
-SESSION_MINUTES = 60
+CODE_STEP_SECONDS = 60       # kod shu oraliqda yangilanadi
+CODE_DIGITS = 6
+PREVIOUS_CODES_ACCEPTED = 1  # oldingi kod yana bitta oraliq qabul qilinadi
+SESSION_MINUTES = 60         # seans shundan keyin o'zi yopiladi
 
 
 def client_ip(request):
@@ -66,13 +68,15 @@ def open_session_for(proctor):
 
 
 def step(session, now=None):
+    """Seans ochilganidan beri nechanchi 60 soniyalik oraliq ketyapti."""
     now = now or timezone.now()
     return int((now - session.opened_at).total_seconds() // CODE_STEP_SECONDS)
 
 
 def code_for(session, counter):
+    """Seans siri va oraliq raqamidan HMAC kod. Sirni bilmasdan keyingi kodni topib bo'lmaydi."""
     digest = hmac.new(session.secret.encode(), str(counter).encode(), hashlib.sha256).digest()
-    return f"{int.from_bytes(digest[:8], 'big') % 1_000_000:06d}"
+    return str(int.from_bytes(digest[:8], "big") % 10**CODE_DIGITS).zfill(CODE_DIGITS)
 
 
 def current_code(session, now=None):
@@ -86,6 +90,7 @@ def seconds_to_next_code(session, now=None):
 
 
 def open_session(proctor, room, ip):
+    """Nazoratchining IP'si seansga yoziladi, talaba kodi shu IP bilan solishtiriladi."""
     session = ProctorSession.objects.create(proctor=proctor, room=room[:80], ip=ip, secret=secrets.token_hex(32))
     AuditLog.record(proctor_actor(proctor), "seans ochildi", f"seans #{session.pk} · {session.room} · IP {ip}")
     return session
@@ -109,13 +114,15 @@ def verify_code(code, ip, now=None):
     """Kod to'g'ri (joriy yoki oldingi) va IP nazoratchiniki bilan bir xil bo'lsa seansni qaytaradi."""
     now = now or timezone.now()
     code = "".join(ch for ch in (code or "") if ch.isdigit())
-    if len(code) != 6:
+    if len(code) != CODE_DIGITS:
         raise CodeRejected("Seans kodi 6 ta raqamdan iborat.")
     since = now - timedelta(minutes=SESSION_MINUTES)
     for session in ProctorSession.objects.filter(closed_at__isnull=True, opened_at__gt=since):
         counter = step(session, now)
-        valid = {code_for(session, counter), code_for(session, counter - 1)} if counter > 0 else {code_for(session, 0)}
+        valid = {code_for(session, c) for c in range(max(0, counter - PREVIOUS_CODES_ACCEPTED), counter + 1)}
+        # compare_digest: taqqoslash vaqti orqali kodni taxmin qilib bo'lmasin.
         if any(hmac.compare_digest(code, c) for c in valid):
+            # Bir xil public IP: kodni uyda o'tirgan tanishga yuborish foyda bermaydi.
             if ip != session.ip:
                 raise CodeRejected("Kod boshqa tarmoqdan kiritildi. Nazoratchi bilan bitta xonada, bitta tarmoqda bo'ling.")
             return session

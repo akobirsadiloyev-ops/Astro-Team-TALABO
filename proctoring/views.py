@@ -42,6 +42,7 @@ def live_context(session):
 
 @role_required("proctor")
 def session(request, proctor):
+    """Seans ochish va yopish. Nazoratchi natijaga ta'sir qiladigan hech narsa qila olmaydi."""
     current = services.open_session_for(proctor)
     if request.method == "POST":
         action = request.POST.get("action")

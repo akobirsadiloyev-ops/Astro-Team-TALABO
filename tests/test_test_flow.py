@@ -112,7 +112,7 @@ class TestFlowTest(TestFlowBase):
         result = SkillResult.objects.get(student=self.student, skill=self.electric)
         self.assertEqual((result.level, result.trust, result.is_proctored, result.attempt_id), (4, 20, False, attempt.pk))
         page = self.client.get(reverse("skills:result", args=[attempt.pk]))
-        self.assertContains(page, "AI suhbat o'tkazilmagan")
+        self.assertContains(page, "AI suhbat: keyingi bosqich")
 
     def test_all_wrong_gives_no_level(self):
         attempt = self.run_test(self.excel, correct=False)

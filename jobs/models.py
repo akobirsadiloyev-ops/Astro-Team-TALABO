@@ -3,14 +3,6 @@ from django.db import models
 
 from skills.models import LEVEL_VALIDATORS
 
-# Jismoniy sharoit: ballga aylanmaydi, nomzod o'zi «Tayyorman» yoki «Tayyor emasman» deydi.
-CONDITION_CHOICES = [
-    ("heavy", "Og'ir yuk"),
-    ("height", "Balandlikda ishlash"),
-    ("night", "Tungi smena"),
-    ("outdoor", "Ochiq havoda"),
-]
-
 
 class Vacancy(models.Model):
     STATUS_DRAFT = "draft"
@@ -29,6 +21,7 @@ class Vacancy(models.Model):
     city = models.CharField("shahar yoki tuman", max_length=80, blank=True)
     is_remote = models.BooleanField("masofaviy", default=False)
     salary = models.PositiveBigIntegerField("maosh (so'm)", null=True, blank=True)
+    # Jismoniy sharoit (heavy, height, night, outdoor). Ballga aylanmaydi.
     conditions = models.JSONField("ish sharoiti", default=list, blank=True)
     raw_text = models.TextField("ish beruvchi matni", blank=True)
     status = models.CharField("holat", max_length=10, choices=STATUS_CHOICES, default=STATUS_ACTIVE)

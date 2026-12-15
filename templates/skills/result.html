@@ -18,11 +18,11 @@
   </section>
 {% else %}
   <section class="mt-3 rounded-card bg-navy text-white p-6">
-    <div class="flex items-end justify-between gap-4">
+    <div class="flex flex-wrap items-end justify-between gap-4">
       <div class="flex items-center gap-4">
         {% if attempt.level %}
           <span class="shrink-0 min-w-[88px] h-[88px] px-3 rounded-2xl bg-ok text-navy flex items-center justify-center">
-            <h1 class="!text-4xl !font-extrabold whitespace-nowrap">{{ skill|level_label:attempt.level }}</h1>
+            <h1 class="!text-3xl sm:!text-4xl !font-extrabold whitespace-nowrap">{{ skill|level_label:attempt.level }}</h1>
           </span>
           <p class="text-sm text-white/70">Daraja</p>
         {% else %}
@@ -41,7 +41,7 @@
         <span class="inline-flex items-center gap-1 rounded-full bg-white/15 text-xs font-semibold px-2.5 py-1">Online</span>
       {% endif %}
       {% if attempt.interview_score is None %}
-        <span class="inline-flex items-center gap-1 rounded-full bg-amber text-navy text-xs font-semibold px-2.5 py-1">AI suhbat o'tkazilmagan</span>
+        <span class="inline-flex items-center gap-1 rounded-full bg-white/10 text-white/60 text-xs font-semibold px-2.5 py-1">AI suhbat: keyingi bosqich</span>
       {% endif %}
     </div>
   </section>
@@ -84,7 +84,7 @@
     <p class="mt-3 text-xs text-navy/55 font-mono">I = 5S + max(0, 20 − 10T) + 30N</p>
     <ul class="mt-3 space-y-2 text-sm">
       <li class="flex justify-between gap-3">
-        <span>AI suhbat: 5 × S{% if attempt.interview_score is None %} <span class="text-navy/50">(o'tkazilmagan, S = 0)</span>{% else %} <span class="text-navy/50">(S = {{ attempt.interview_score }})</span>{% endif %}</span>
+        <span>AI suhbat: 5 × S{% if attempt.interview_score is None %} <span class="text-navy/50">(keyingi bosqich, S = 0)</span>{% else %} <span class="text-navy/50">(S = {{ attempt.interview_score }})</span>{% endif %}</span>
         <span class="font-semibold tabular-nums">{{ trust.interview }}</span>
       </li>
       <li class="flex justify-between gap-3">

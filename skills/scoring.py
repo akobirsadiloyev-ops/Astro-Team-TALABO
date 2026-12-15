@@ -18,6 +18,14 @@ MAX_TAB_EXITS = 3
 # Tarmoq kechikishi uchun server vaqtiga qo'shimcha soniyalar.
 TIME_GRACE_SECONDS = 3
 
+# Ishonch balli: I = 5S + max(0, 20 − 10T) + 30N
+INTERVIEW_WEIGHT = 5      # AI suhbatning har bali (0–10)
+TAB_BONUS = 20            # tabdan chiqmasa beriladigan ball
+TAB_PENALTY = 10          # har tab chiqishi shu bonusdan ayiriladi
+PROCTOR_BONUS = 30        # OTM nazoratida topshirilgan test
+# AI suhbatda shundan past bo'lsa daraja bir pog'ona tushadi.
+INTERVIEW_PASS_SCORE = 4
+
 NUMBER_EPSILON = 1e-9
 
 
@@ -76,6 +84,7 @@ def score_answer(question_type, data, answer):
 
 
 def question_points(level, fraction):
+    """Qiyin savol ko'proq ball beradi: daraja ballini to'g'ri javob ulushiga ko'paytiradi."""
     return POINTS_BY_LEVEL[level] * fraction
 
 
@@ -85,6 +94,7 @@ def total_points(items):
 
 
 def level_for_points(points):
+    """Ballni darajaga aylantiradi (1–4). 0–1 ballda None: tavakkal bosgan odamga daraja berilmaydi."""
     for threshold, level in LEVEL_THRESHOLDS:
         if points >= threshold:
             return level
@@ -96,23 +106,23 @@ def final_level(test_level, interview_score):
 
     interview_score None: suhbat o'tkazilmagan, daraja test bo'yicha qoladi.
     """
-    if test_level is None or interview_score is None or interview_score >= 4:
+    if test_level is None or interview_score is None or interview_score >= INTERVIEW_PASS_SCORE:
         return test_level
     return test_level - 1 or None
 
 
-def trust_score(interview_score, tab_exits, proctored):
-    """I = 5S + max(0, 20 − 10T) + 30N. Suhbat o'tkazilmagan bo'lsa S = 0."""
-    s = interview_score or 0
-    return 5 * s + max(0, 20 - 10 * tab_exits) + (30 if proctored else 0)
-
-
 def trust_parts(interview_score, tab_exits, proctored):
-    """Natija ekranida «ishonch balli qanday chiqqani» uchun."""
+    """Ishonch ballining uch qismi. Natija ekrani har qismni alohida ko'rsatadi."""
     s = interview_score or 0
-    return {
-        "interview": 5 * s,
-        "tabs": max(0, 20 - 10 * tab_exits),
-        "proctored": 30 if proctored else 0,
-        "total": trust_score(interview_score, tab_exits, proctored),
+    parts = {
+        "interview": INTERVIEW_WEIGHT * s,
+        "tabs": max(0, TAB_BONUS - TAB_PENALTY * tab_exits),
+        "proctored": PROCTOR_BONUS if proctored else 0,
     }
+    parts["total"] = sum(parts.values())
+    return parts
+
+
+def trust_score(interview_score, tab_exits, proctored):
+    """I = 5S + max(0, 20 − 10T) + 30N. Suhbat o'tkazilmagan bo'lsa S = 0, shuning uchun nazoratsiz 70 dan oshmaydi."""
+    return trust_parts(interview_score, tab_exits, proctored)["total"]

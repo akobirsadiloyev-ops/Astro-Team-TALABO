@@ -64,7 +64,7 @@
                     {% for row in m.rows %}
                       <p><span class="font-bold {% if row.ok %}text-ok{% else %}text-coral{% endif %}">{% if row.ok %}✓{% else %}✕{% endif %}</span>
                         {{ row.skill.name }}: {{ row.level_label }}, kerak {{ row.required_label }}.
-                        {% if row.result %}Ishonch balli {{ row.trust }}{% if row.proctored %}, OTM nazoratida{% else %}, online{% endif %}{% if row.interview_skipped %}, AI suhbat o'tkazilmagan{% endif %}.{% else %}Natija yo'q, ishonch balli 0.{% endif %}
+                        {% if row.result %}Ishonch balli {{ row.trust }}{% if row.proctored %}, OTM nazoratida{% else %}, online{% endif %}{% if row.interview_skipped %}, AI suhbat: keyingi bosqich{% endif %}.{% else %}Natija yo'q, ishonch balli 0.{% endif %}
                       </p>
                     {% endfor %}
                     <p><span class="font-bold {% if m.j %}text-ok{% else %}text-coral{% endif %}">{% if m.j %}✓{% else %}✕{% endif %}</span>

@@ -13,6 +13,11 @@ from fractions import Fraction
 
 from skills.models import SkillResult
 
+SKILLS_WEIGHT = 60    # talab qilingan ko'nikmalardan nechtasi yetgani
+TRUST_WEIGHT = 30     # o'rtacha ishonch balli
+REGION_WEIGHT = 10    # viloyat mos yoki ish masofaviy
+TRUST_MAX = 100
+
 
 @dataclass
 class SkillRow:
@@ -75,18 +80,19 @@ class Match:
 
     @property
     def skills_part(self):
-        return Fraction(60 * self.met, self.n) if self.n else Fraction(0)
+        return Fraction(SKILLS_WEIGHT * self.met, self.n) if self.n else Fraction(0)
 
     @property
     def trust_part(self):
-        return 30 * self.avg_trust / 100
+        return TRUST_WEIGHT * self.avg_trust / TRUST_MAX
 
     @property
     def region_part(self):
-        return 10 * self.j
+        return REGION_WEIGHT * self.j
 
     @property
     def raw(self):
+        """Aniq kasr (Fraction): 94,5 kabi chegaradagi qiymat float xatosi bilan 94 bo'lib qolmasin."""
         return self.skills_part + self.trust_part + self.region_part
 
     @property
@@ -97,16 +103,14 @@ class Match:
     def all_proctored(self):
         return bool(self.rows) and all(r.proctored for r in self.rows)
 
-    @property
-    def missing(self):
-        return [r for r in self.rows if not r.ok]
-
 
 def round_half_up(value):
+    """Oddiy yaxlitlash, 0,5 yuqoriga. Python round() 94,5 ni 94 qiladi, bu TZ ga zid."""
     return math.floor(Fraction(value) + Fraction(1, 2))
 
 
 def same_region(a, b):
+    """Viloyat nomlarini katta-kichik harfga qaramay solishtiradi."""
     return bool(a and b) and a.strip().casefold() == b.strip().casefold()
 
 

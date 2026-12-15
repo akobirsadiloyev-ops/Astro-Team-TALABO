@@ -102,7 +102,7 @@ flowchart LR
 
 Kompyuterda (Windows):
 
-```bash
+```bat
 python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
 copy .env.example .env        # SECRET_KEY ni to'ldiring, DEBUG=True qiling
@@ -113,7 +113,7 @@ copy .env.example .env        # SECRET_KEY ni to'ldiring, DEBUG=True qiling
 
 Testlar:
 
-```bash
+```bat
 .venv\Scripts\python manage.py test tests
 ```
 
@@ -124,7 +124,7 @@ Serverda (Ubuntu 24.04): `DATABASE_URL` PostgreSQL'ga yo'naltiriladi va `DEBUG=F
 - **OneID.** Haqiqiy kirish yo'q, o'ylab topilgan talabalar ro'yxatidan tanlanadi.
 - **STIR.** Soliq bazasida tekshirilmaydi, har qanday 9 xonali raqam qabul qilinadi.
 - **Demo ma'lumotlar.** Odamlar, korxonalar va maoshlar o'ylab topilgan. Demo nomzodlarning boshlang'ich natijalari test topshirilmasdan `seed/demo.json` dan yoziladi.
-- **AI suhbat.** Hali ulanmagan. Har natijada S = 0 va «AI suhbat o'tkazilmagan» belgisi turadi.
+- **AI suhbat.** Hali ulanmagan. Har natijada S = 0 va kulrang «AI suhbat: keyingi bosqich» belgisi turadi.
 - **To'lov.** Hech qanday to'lov va limit yo'q.
 
 Haqiqiy JSHSHIR, pasport va telefon raqami hech qayerda so'ralmaydi.

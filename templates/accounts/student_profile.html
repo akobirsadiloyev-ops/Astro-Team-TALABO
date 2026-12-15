@@ -7,11 +7,11 @@
 {% endblock %}
 
 {% block content %}
-<section class="rounded-card bg-white border border-navy/10 p-5 flex items-center gap-4">
-  <span class="w-14 h-14 shrink-0 rounded-full bg-teal text-white text-xl font-bold flex items-center justify-center" aria-hidden="true">{{ student.full_name|slice:":1" }}</span>
+<section class="hero rounded-card p-5 flex items-center gap-4">
+  <span class="w-14 h-14 shrink-0 rounded-full bg-ok text-navy text-xl font-bold flex items-center justify-center ring-4 ring-white/15" aria-hidden="true">{{ student.full_name|slice:":1" }}</span>
   <div class="min-w-0">
     <h1 class="truncate">{{ student.full_name }}</h1>
-    <p class="text-sm text-navy/60">{{ student.region|default:"Viloyat ko'rsatilmagan" }}{% if student.graduation_year %} · {{ student.graduation_year }}-yil bitirgan{% endif %}</p>
+    <p class="text-sm text-white/70">{{ student.region|default:"Viloyat ko'rsatilmagan" }}{% if student.graduation_year %} · {{ student.graduation_year }}-yil bitirgan{% endif %}</p>
   </div>
 </section>
 

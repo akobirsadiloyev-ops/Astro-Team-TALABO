@@ -11,7 +11,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="sticky top-0 z-10 -mx-4 px-4 pt-1 pb-3 bg-page">
+<div class="sticky top-16 z-20 -mx-4 px-4 pt-2 pb-3 bg-page/95 backdrop-blur">
   <div class="flex items-center justify-between">
     <span class="text-sm font-semibold text-navy/70"><span class="text-3xl font-extrabold text-navy">{{ item.order }}</span>/{{ total }}-savol</span>
     <span id="timer" class="font-mono text-4xl sm:text-5xl font-extrabold tabular-nums" role="timer" aria-live="off" data-remaining="{{ remaining }}" data-limit="{{ question.time_limit }}">{{ remaining|mmss }}</span>

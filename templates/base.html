@@ -32,17 +32,21 @@
 </head>
 <body class="bg-page text-navy font-sans antialiased min-h-screen flex flex-col">
   {% if demo_mode %}
-    <div class="bg-navy text-white/80 text-xs text-center py-1 tracking-wide">Demo rejim</div>
+    <div class="bg-navy text-white/80 text-xs text-center py-1.5 tracking-wide">
+      <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber align-middle mr-1.5" aria-hidden="true"></span>Demo rejim
+    </div>
   {% endif %}
 
-  <header class="bg-white border-b border-navy/10">
-    <div class="{% block bar_width %}max-w-md{% endblock %} mx-auto px-4 h-14 flex items-center justify-between gap-3">
-      <a href="{% url 'accounts:home' %}" class="flex items-center gap-2 font-extrabold text-lg tracking-tight">
+  <header class="site-header sticky top-0 z-30 border-b border-navy/10">
+    <div class="{% block bar_width %}max-w-md{% endblock %} mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <a href="{% url 'accounts:home' %}" class="flex items-center gap-2.5 font-extrabold text-xl tracking-tight">
         <span class="logo-mark" aria-hidden="true"></span>TALABO
       </a>
       {% block header_right %}{% endblock %}
     </div>
   </header>
+
+  {% block hero %}{% endblock %}
 
   <main class="flex-1 w-full {% block main_width %}max-w-md{% endblock %} mx-auto px-4 py-6">
     {% if messages %}

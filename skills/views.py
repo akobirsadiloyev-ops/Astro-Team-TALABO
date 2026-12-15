@@ -2,7 +2,11 @@ from django.contrib import messages
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_POST
+
+from ai import client as ai_client
+from ai import interview as ai_interview
 
 from accounts.session import role_required
 from proctoring import services as proctoring
@@ -46,8 +50,7 @@ def test(request, student, skill_code):
                 answer = services.parse_answer(item.question, request.POST)
                 services.submit_answer(item, answer, timed_out=request.POST.get("timeout") == "1")
             if not attempt.items.filter(answered_at__isnull=True).exists():
-                services.finalize(attempt)
-                return redirect("skills:result", attempt_id=attempt.pk)
+                return finish_test(request, attempt)
         return redirect("skills:test", skill_code=skill.code)
 
     if attempt is None:
@@ -61,8 +64,7 @@ def test(request, student, skill_code):
 
     item = services.current_item(attempt)
     if item is None:
-        services.finalize(attempt)
-        return redirect("skills:result", attempt_id=attempt.pk)
+        return finish_test(request, attempt)
 
     question = item.question
     return render(
@@ -79,6 +81,39 @@ def test(request, student, skill_code):
             "max_tab_exits": scoring.MAX_TAB_EXITS,
             "template_name": f"skills/q_{question.type}.html",
         },
+    )
+
+
+def finish_test(request, attempt):
+    """AI yoqilgan bo'lsa suhbatga o'tadi, aks holda darhol natija."""
+    if ai_client.is_enabled():
+        services.start_interview(attempt, request=request)
+        return redirect("skills:interview", attempt_id=attempt.pk)
+    services.finalize(attempt)
+    return redirect("skills:result", attempt_id=attempt.pk)
+
+
+@role_required("student")
+def interview(request, student, attempt_id):
+    # Faqat o'z urinishi: boshqa talaba uchun 404.
+    attempt = get_object_or_404(TestAttempt.objects.select_related("skill"), pk=attempt_id, student=student)
+    if attempt.status != TestAttempt.STATUS_INTERVIEW:
+        return redirect("skills:result", attempt_id=attempt.pk)
+    turns = list(attempt.interview.all())
+    turn = next((t for t in turns if not t.comment), None)
+    if turn is not None and request.method == "POST" and request.POST.get("order") == str(turn.order):
+        services.answer_turn(turn, request.POST.get("answer", "").strip(), request=request)
+        return redirect("skills:interview", attempt_id=attempt.pk)
+    if turn is None:
+        services.finish_interview(attempt)
+        return redirect("skills:result", attempt_id=attempt.pk)
+    remaining = max(0, ai_interview.SECONDS_PER_QUESTION - int((timezone.now() - turn.created_at).total_seconds()))
+    return render(
+        request,
+        "skills/interview.html",
+        {"attempt": attempt, "skill": attempt.skill, "turn": turn, "total": len(turns), "remaining": remaining,
+         "seconds": ai_interview.SECONDS_PER_QUESTION, "min_chars": ai_interview.MIN_CHARS,
+         "max_chars": ai_interview.MAX_CHARS},
     )
 
 
@@ -106,6 +141,8 @@ def result(request, student, attempt_id):
     attempt = get_object_or_404(TestAttempt.objects.select_related("skill", "session"), pk=attempt_id, student=student)
     if attempt.status == TestAttempt.STATUS_TEST:
         return redirect("skills:test", skill_code=attempt.skill.code)
+    if attempt.status == TestAttempt.STATUS_INTERVIEW:
+        return redirect("skills:interview", attempt_id=attempt.pk)
 
     by_level = []
     items = list(attempt.items.select_related("question"))

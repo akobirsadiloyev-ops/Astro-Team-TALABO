@@ -6,6 +6,14 @@ from skills.models import Skill
 from .models import Vacancy
 
 MAX_REQUIREMENTS = 5
+MAX_QUESTIONS = 3
+CONDITIONS = [
+    ("heavy", "Og'ir yuk"),
+    ("height", "Balandlikda ishlash"),
+    ("night", "Tungi smena"),
+    ("outdoor", "Ochiq havoda"),
+]
+RUBRIC_ERROR = "Har savolga «yaxshi javobda nima bo'lishi kerak» mezonini yozing."
 
 
 class VacancyForm(forms.ModelForm):
@@ -52,3 +60,17 @@ def parse_requirements(post):
     if not rows and not errors:
         errors.append("Kamida bitta ko'nikma va darajani tanlang.")
     return rows[:MAX_REQUIREMENTS], errors
+
+
+def parse_questions(post):
+    """Korxona savollari (vq_text / vq_rubric). Mezonsiz savol saqlanmaydi. Natija: ([(matn, mezon)], xatolar)."""
+    rows, errors = [], []
+    for text, rubric in zip(post.getlist("vq_text"), post.getlist("vq_rubric")):
+        text, rubric = text.strip()[:500], rubric.strip()[:1000]
+        if not text and not rubric:
+            continue
+        if not text or not rubric:
+            if RUBRIC_ERROR not in errors:
+                errors.append(RUBRIC_ERROR)
+        rows.append((text, rubric))
+    return rows[:MAX_QUESTIONS], errors

@@ -110,15 +110,15 @@ def submit_answer(item, answer, timed_out=False, now=None):
 
 
 @transaction.atomic
-def finalize(attempt):
+def finalize(attempt, interview_score=None):
     """Ball, daraja va ishonch balli. Profilga oxirgi yakunlangan natija yoziladi."""
     if attempt.status in (TestAttempt.STATUS_FINISHED, TestAttempt.STATUS_CANCELLED):
         return attempt
     items = attempt.items.select_related("question")
     attempt.points = scoring.total_points((i.question.level, i.score) for i in items)
     test_level = scoring.level_for_points(attempt.points)
-    # AI suhbat 3-bosqichda ulanadi. Hozircha o'tkazilmagan: S = 0, daraja test bo'yicha.
-    attempt.interview_score = None
+    # S = AI suhbat ballari yig'indisi (0–10). None = suhbat o'tkazilmadi, daraja test bo'yicha.
+    attempt.interview_score = interview_score
     attempt.level = scoring.final_level(test_level, attempt.interview_score)
     proctored = attempt.session_id is not None
     attempt.trust = scoring.trust_score(attempt.interview_score, attempt.tab_exits, proctored)
@@ -188,3 +188,52 @@ def parse_answer(question, post):
                 answer[str(slot["id"])] = int(raw)
         return answer
     return post.get("value", "").strip()[:32]
+
+
+def start_interview(attempt, request=None):
+    """Test tugadi, AI yoqilgan: 2 ta suhbat savoli yaratiladi, holat «interview»."""
+    from ai import interview as ai_interview
+
+    from .models import InterviewTurn
+
+    if attempt.status != TestAttempt.STATUS_TEST:
+        return attempt
+    for order, item in enumerate(ai_interview.pick_items(attempt), start=1):
+        InterviewTurn.objects.create(
+            attempt=attempt, order=order, question=ai_interview.make_question(item, request=request)
+        )
+    attempt.status = TestAttempt.STATUS_INTERVIEW
+    attempt.save(update_fields=["status"])
+    AuditLog.record(actor(attempt.student), "AI suhbat boshlandi", f"urinish #{attempt.pk}")
+    return attempt
+
+
+def answer_turn(turn, answer, request=None, now=None):
+    """Javob baholanadi. 90 soniyadan keyin kelgan javob 0 ball. AI ishlamasa ball None qoladi."""
+    from ai import interview as ai_interview
+
+    now = now or timezone.now()
+    turn.answer = answer[: ai_interview.MAX_CHARS]
+    expired = (now - turn.created_at).total_seconds() > ai_interview.SECONDS_PER_QUESTION + scoring.TIME_GRACE_SECONDS
+    if expired or len(answer.strip()) < ai_interview.MIN_CHARS:
+        turn.score, turn.comment = 0, "Vaqt tugadi yoki javob juda qisqa."
+    else:
+        items = ai_interview.pick_items(turn.attempt)
+        context = items[turn.order - 1].question.text if len(items) >= turn.order else ""
+        result = ai_interview.score_answer(turn.question, context, turn.answer, request=request)
+        if result is None:
+            turn.score, turn.comment = None, "AI baholay olmadi."
+        else:
+            turn.score, turn.comment = result["score"], result["comment"]
+    turn.save(update_fields=["answer", "score", "comment"])
+    # Keyingi savolning 90 soniyasi shu paytdan boshlanadi.
+    turn.attempt.interview.filter(order__gt=turn.order, comment="").update(created_at=now)
+    return turn
+
+
+def finish_interview(attempt):
+    """Barcha savolga javob berilgach: S = ballar yig'indisi. Bittasi baholanmagan bo'lsa S = None."""
+    turns = list(attempt.interview.all())
+    scores = [t.score for t in turns]
+    s = None if not turns or any(x is None for x in scores) else sum(scores)
+    return finalize(attempt, interview_score=s)

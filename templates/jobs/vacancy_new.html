@@ -15,6 +15,18 @@
 <div class="mt-5 grid gap-4 lg:grid-cols-3">
   <form method="post" class="lg:col-span-2 rounded-card bg-white border border-navy/10 p-5" novalidate>
     {% csrf_token %}
+    <div class="mb-6 rounded-xl bg-page p-4">
+      <label for="id_raw_text" class="block text-sm font-semibold mb-1">Vakansiyani o'z so'zingiz bilan yozing</label>
+      <textarea name="raw_text" id="id_raw_text" rows="3" maxlength="3000" placeholder="Masalan: Buxoroga ofis menejeri kerak. Excel va kompyuterni yaxshi bilsin, ingliz tili kamida B1. Maosh 5 million."
+                class="w-full rounded-xl border border-navy/20 bg-white px-4 py-3 focus:outline-none focus:ring-2 focus:ring-teal">{{ raw_text }}</textarea>
+      <div class="mt-2 flex flex-wrap items-center gap-2">
+        <button type="button" id="mic-btn" class="btn btn-ghost" style="display:none" aria-pressed="false">🎤 Ovoz bilan aytish</button>
+        <button type="button" id="ai-fill" class="btn btn-ghost">AI bilan to'ldirish</button>
+        <span id="ai-status" class="text-sm text-navy/65" role="status" aria-live="polite"></span>
+      </div>
+      <p class="mt-1 text-xs text-navy/55">AI faqat formani to'ldiradi, siz tekshirib tahrirlaysiz.</p>
+    </div>
+
     {% if form.non_field_errors %}<p class="mb-3 text-sm text-coral">✕ {{ form.non_field_errors|join:" " }}</p>{% endif %}
 
     <div class="grid gap-4 sm:grid-cols-2">
@@ -67,6 +79,34 @@
       <button type="button" id="add-req" class="mt-2 text-sm font-semibold text-teal hover:underline min-h-[44px]">+ Yana ko'nikma qo'shish</button>
     </fieldset>
 
+    <fieldset class="mt-6">
+      <legend class="text-sm font-semibold">Ish sharoiti</legend>
+      <div class="mt-2 grid gap-2 sm:grid-cols-2">
+        {% for value, label in condition_choices %}
+          <label class="flex items-center gap-3 min-h-[44px] cursor-pointer">
+            <input type="checkbox" name="conditions" value="{{ value }}" {% if value in conditions %}checked{% endif %} class="w-5 h-5 accent-[#1F7A73]">
+            <span>{{ label }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <fieldset class="mt-6">
+      <legend class="text-sm font-semibold">Korxona savollari (ixtiyoriy, 3 tagacha)</legend>
+      <p class="text-xs text-navy/55 mt-0.5">Jins, yosh, oila va sog'liq haqida savol berilmaydi.</p>
+      {% for msg in question_errors %}<p class="mt-2 text-sm text-coral">✕ {{ msg }}</p>{% endfor %}
+      <div class="mt-3 space-y-3">
+        {% for text, rubric in question_rows %}
+          <div class="vq-row grid gap-2 sm:grid-cols-2">
+            <input type="text" name="vq_text" value="{{ text }}" maxlength="500" aria-label="Savol {{ forloop.counter }}" placeholder="Savol {{ forloop.counter }}"
+                   class="rounded-xl border border-navy/20 bg-page px-4 h-12 focus:outline-none focus:ring-2 focus:ring-teal">
+            <input type="text" name="vq_rubric" value="{{ rubric }}" maxlength="1000" aria-label="Savol {{ forloop.counter }} mezoni" placeholder="Yaxshi javobda nima bo'lishi kerak"
+                   class="rounded-xl border {% if text and not rubric %}border-coral{% else %}border-navy/20{% endif %} bg-page px-4 h-12 focus:outline-none focus:ring-2 focus:ring-teal">
+          </div>
+        {% endfor %}
+      </div>
+    </fieldset>
+
     <p class="mt-5 rounded-xl bg-page px-4 py-3 text-xs text-navy/65">Jins, yosh, oila va sog'liq haqida talab qo'yilmaydi. Moslik foizi faqat ko'nikma, ishonch balli va joylashuvdan hisoblanadi.</p>
 
     <button type="submit" class="btn btn-primary w-full sm:w-auto mt-5">E'lonni joylash</button>
@@ -93,6 +133,65 @@
     relabel(row);
     row.querySelector(".req-skill").addEventListener("change", function () { relabel(row); });
   });
+  function showRow(code, level) {
+    var rows = document.querySelectorAll(".req-row");
+    for (var i = 0; i < rows.length; i++) {
+      var sel = rows[i].querySelector(".req-skill");
+      if (!sel.value || sel.value === code) {
+        rows[i].classList.remove("hidden");
+        sel.value = code;
+        relabel(rows[i]);
+        rows[i].querySelector(".req-level").value = String(level);
+        return;
+      }
+    }
+  }
+  var raw = document.getElementById("id_raw_text");
+  var status = document.getElementById("ai-status");
+  var aiBtn = document.getElementById("ai-fill");
+  var csrf = document.querySelector("input[name=csrfmiddlewaretoken]").value;
+  aiBtn.addEventListener("click", function () {
+    if (!raw.value.trim()) { status.textContent = "Avval vakansiyani yozing yoki ayting."; raw.focus(); return; }
+    aiBtn.disabled = true;
+    status.textContent = "AI tahlil qilyapti…";
+    var body = new FormData();
+    body.append("raw_text", raw.value);
+    fetch("{% url 'jobs:vacancy_ai' %}", { method: "POST", body: body, headers: { "X-CSRFToken": csrf }, credentials: "same-origin" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.ok) { status.textContent = d.message; return; }
+        if (d.title) document.getElementById("id_title").value = d.title;
+        if (d.region) document.getElementById("id_region").value = d.region;
+        if (d.salary) document.getElementById("id_salary").value = String(d.salary).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+        document.querySelector("input[name=is_remote]").checked = !!d.is_remote;
+        (d.requirements || []).forEach(function (r) { showRow(r.skill, r.min_level); });
+        status.textContent = (d.missing && d.missing.length) ? "Tayyor. Tekshirib, to'ldiring: " + d.missing.join(", ") : "Tayyor. Tekshirib, tahrirlang.";
+      })
+      .catch(function () { status.textContent = "AI hozir ishlamayapti. Formani o'zingiz to'ldiring."; })
+      .then(function () { aiBtn.disabled = false; });
+  });
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var mic = document.getElementById("mic-btn");
+  if (SR) {
+    mic.style.display = "";
+    var rec = null;
+    mic.addEventListener("click", function () {
+      if (rec) { rec.stop(); return; }
+      rec = new SR();
+      rec.lang = "uz-UZ";
+      rec.interimResults = false;
+      rec.onresult = function (e) {
+        var said = Array.prototype.map.call(e.results, function (x) { return x[0].transcript; }).join(" ");
+        raw.value = (raw.value ? raw.value.trim() + " " : "") + said;
+      };
+      rec.onend = function () { rec = null; mic.setAttribute("aria-pressed", "false"); mic.textContent = "🎤 Ovoz bilan aytish"; };
+      rec.onerror = function () { status.textContent = "Ovozni tanib bo'lmadi. Matnni yozing."; };
+      mic.setAttribute("aria-pressed", "true");
+      mic.textContent = "⏹ To'xtatish";
+      status.textContent = "Gapiring…";
+      rec.start();
+    });
+  }
   document.getElementById("add-req").addEventListener("click", function () {
     var next = document.querySelector(".req-row.hidden");
     if (next) { next.classList.remove("hidden"); next.querySelector("select").focus(); }

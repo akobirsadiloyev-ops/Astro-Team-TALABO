@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}AI suhbat · {{ skill.name }} · TALABO{% endblock %}
+{% block main_width %}max-w-xl{% endblock %}
+
+{% block content %}
+<div class="space-y-4">
+  <div class="flex items-center justify-between text-sm text-navy/70">
+    <span>{{ skill.name }} · AI suhbat</span>
+    <span>{{ turn.order }}/{{ total }}-savol</span>
+  </div>
+
+  <div class="h-2 w-full rounded-full bg-navy/10 overflow-hidden" aria-hidden="true">
+    <div id="timer-bar" class="h-full bg-teal transition-all" style="width: 100%"></div>
+  </div>
+  <p class="text-sm text-navy/70">Qolgan vaqt: <strong id="timer-left" class="text-navy">{{ remaining }}</strong> soniya</p>
+
+  <section class="rounded-card bg-white border border-navy/10 p-5 shadow-sm">
+    <p class="text-xs font-semibold uppercase tracking-wide text-teal mb-2">AI savoli</p>
+    <p class="text-lg text-navy">{{ turn.question }}</p>
+  </section>
+
+  <form method="post" id="interview-form" class="space-y-3">
+    {% csrf_token %}
+    <input type="hidden" name="order" value="{{ turn.order }}">
+    <label for="answer" class="block text-sm font-medium text-navy">Javobingiz ({{ min_chars }}–{{ max_chars }} belgi)</label>
+    <textarea id="answer" name="answer" rows="5" maxlength="{{ max_chars }}" required
+              onpaste="event.preventDefault()" ondrop="event.preventDefault()"
+              class="w-full rounded-card border border-navy/20 bg-white p-3 text-navy focus:border-teal focus:outline-none"
+              placeholder="O'z so'zlaringiz bilan qisqa tushuntiring. Nusxa qo'yish o'chirilgan."></textarea>
+    <p class="text-sm text-navy/70"><span id="char-count">0</span>/{{ max_chars }} belgi · kamida {{ min_chars }}</p>
+    <button type="submit" id="submit-btn" class="w-full rounded-card bg-navy text-white font-semibold py-3 disabled:opacity-50">Javob berish</button>
+    <p id="thinking" class="hidden text-center text-sm text-teal">AI tahlil qilyapti…</p>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var total = {{ seconds }}, left = {{ remaining }};
+  var bar = document.getElementById("timer-bar"), label = document.getElementById("timer-left");
+  var form = document.getElementById("interview-form"), area = document.getElementById("answer");
+  var counter = document.getElementById("char-count"), btn = document.getElementById("submit-btn");
+  var sent = false;
+  function send() {
+    if (sent) return;
+    sent = true;
+    btn.disabled = true;
+    document.getElementById("thinking").classList.remove("hidden");
+    form.submit();
+  }
+  function tick() {
+    label.textContent = left;
+    bar.style.width = Math.max(0, left / total * 100) + "%";
+    if (left <= 15) { bar.classList.remove("bg-teal"); bar.classList.add("bg-coral"); }
+    if (left <= 0) { area.removeAttribute("required"); send(); return; }
+    left -= 1;
+    setTimeout(tick, 1000);
+  }
+  area.addEventListener("input", function () {
+    var n = area.value.trim().length;
+    counter.textContent = n;
+    counter.className = n >= {{ min_chars }} ? "text-ok" : "text-amber";
+  });
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (area.value.trim().length < {{ min_chars }}) { area.focus(); return; }
+    send();
+  });
+  tick();
+})();
+</script>
+{% endblock %}

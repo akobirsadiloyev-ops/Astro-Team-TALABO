@@ -32,11 +32,6 @@
 
 <div class="mt-4 grid gap-2 no-print">
   {% if is_owner and plan.skill.is_active %}
-    {% if progress.retest_used_at %}
-      <p class="text-sm text-navy/60">Bepul qayta test ishlatilgan{% if progress.retest_attempt_id %}: <a class="font-semibold text-teal hover:underline" href="{% url 'skills:result' progress.retest_attempt_id %}">natija</a>{% endif %}.</p>
-    {% else %}
-      <p class="rounded-xl bg-ok/10 px-3 py-2 text-sm font-semibold"><span class="text-ok">✓</span> Bepul qayta test ochildi</p>
-    {% endif %}
     <a href="{% url 'skills:test' plan.skill.code %}" class="btn btn-primary w-full">Qayta test</a>
   {% endif %}
   <button type="button" data-print class="btn btn-ghost w-full">Chop etish</button>

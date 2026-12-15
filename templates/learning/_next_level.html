@@ -1,12 +1,3 @@
-{% if was_free %}
-  <p class="mt-4 rounded-card border border-ok/40 bg-ok/10 px-4 py-3 text-sm"><span class="font-semibold"><span class="text-ok">✓</span> Bepul qayta test</span> · mini dars o'tilgani uchun to'lov olinmadi. Ball va darajani kod hisobladi.</p>
-{% endif %}
-{% if free_open %}
-  <a href="{% url 'skills:test' skill.code %}" class="mt-4 flex items-center justify-between gap-3 rounded-card border-2 border-ok bg-white p-4">
-    <span class="font-semibold"><span class="text-ok">✓</span> Bepul qayta test ochildi</span>
-    <span class="font-semibold text-teal whitespace-nowrap">Boshlash →</span>
-  </a>
-{% endif %}
 {% if show %}
   <a href="{% url 'learning:plan_new' %}?skill={{ skill.code }}&amp;to={{ to }}" class="btn btn-ghost w-full mt-4">{{ skill.name }} {{ to_label }} uchun o'quv reja →</a>
 {% endif %}

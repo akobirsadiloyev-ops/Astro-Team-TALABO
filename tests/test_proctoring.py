@@ -38,8 +38,7 @@ class ProctorSessionTest(TestCase):
 
     def start_excel(self, code, client=None):
         client = client or self.student_client
-        # Dilnozada demo Excel natijasi bor, demak bu qayta test: «Pullik (demo)» tasdiqlangan. tests/test_retest.py
-        return client.post(reverse("skills:test", args=["excel"]), {"action": "start", "session_code": code, "demo_paid": "1"})
+        return client.post(reverse("skills:test", args=["excel"]), {"action": "start", "session_code": code})
 
     def attempt(self):
         return TestAttempt.objects.filter(student=self.dilnoza).first()

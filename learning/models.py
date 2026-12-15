@@ -69,12 +69,6 @@ class LessonProgress(models.Model):
     # [{"text", "options": [...], "correct": 0}]. To'g'ri javob brauzerga hech qachon yuborilmaydi.
     questions = models.JSONField("mashq savollari", default=list, blank=True)
     generated_at = models.DateTimeField("AI yaratgan", null=True, blank=True)
-    # Sertifikatli mini dars bitta bepul qayta test ochadi (skills/retest.py). Ishlatilganda yoziladi.
-    retest_used_at = models.DateTimeField("bepul qayta test ishlatilgan", null=True, blank=True)
-    retest_attempt = models.ForeignKey(
-        "skills.TestAttempt", verbose_name="bepul qayta test urinishi", on_delete=models.SET_NULL,
-        null=True, blank=True, related_name="+",
-    )
 
     class Meta:
         verbose_name = "dars natijasi"

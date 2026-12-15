@@ -66,7 +66,9 @@ class TestFlowBase(TestCase):
         self.electric = Skill.objects.get(code="electric")
 
     def start(self, skill):
-        self.client.post(reverse("skills:test", args=[skill.code]), {"action": "start"})
+        # Pullik urinishda talaba «Demo rejimda bepul davom etish» ni bosadi (forma maydoni demo_pay).
+        # Bepul urinishda bu maydon e'tiborsiz qoladi. Tasdiqsiz holat: tests/test_access.py
+        self.client.post(reverse("skills:test", args=[skill.code]), {"action": "start", "demo_pay": "1"})
         return TestAttempt.objects.filter(student=self.student, skill=skill).latest("started_at")
 
     def answer_current(self, skill, correct=True):

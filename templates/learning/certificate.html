@@ -32,6 +32,11 @@
 
 <div class="mt-4 grid gap-2 no-print">
   {% if is_owner and plan.skill.is_active %}
+    {% if progress.free_retest %}
+      <p class="text-sm text-navy/60">Bu sertifikatning bepul qayta testi ishlatilgan: <a class="font-semibold text-teal hover:underline" href="{% url 'skills:result' progress.free_retest.attempt_id %}">natija</a>.</p>
+    {% else %}
+      {% load retest %}<div>{% free_retest_badge plan.student plan.skill %}</div>
+    {% endif %}
     <a href="{% url 'skills:test' plan.skill.code %}" class="btn btn-primary w-full">Qayta test</a>
   {% endif %}
   <button type="button" data-print class="btn btn-ghost w-full">Chop etish</button>

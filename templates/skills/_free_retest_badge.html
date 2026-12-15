@@ -1,0 +1,4 @@
+{% if show %}{% if link %}<a href="{% url 'skills:test' skill.code %}" class="mt-4 flex items-center justify-between gap-3 rounded-card border-2 border-ok bg-white p-4" data-free-retest>
+  <span class="font-semibold"><span class="text-ok">✓</span> Bepul qayta test ochildi</span>
+  <span class="font-semibold text-teal whitespace-nowrap">Boshlash →</span>
+</a>{% else %}<span class="mt-1 inline-flex items-center gap-1 rounded-full bg-ok/10 text-xs font-semibold px-2.5 py-1" data-free-retest><span class="text-ok">✓</span> Bepul qayta test ochildi</span>{% endif %}{% endif %}

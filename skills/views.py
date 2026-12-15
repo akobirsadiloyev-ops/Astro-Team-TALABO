@@ -41,6 +41,8 @@ def test(request, student, skill_code):
                     return redirect("skills:test", skill_code=skill.code)
             try:
                 access.start(student, skill, session=session, demo_confirmed=request.POST.get("demo_pay") == "1")
+            except access.PaymentRequired:
+                messages.error(request, access.PAYMENT_REQUIRED)
             except services.BankIncomplete:
                 messages.error(request, f"{skill.name} savol banki hali to'liq emas.")
             return redirect("skills:test", skill_code=skill.code)

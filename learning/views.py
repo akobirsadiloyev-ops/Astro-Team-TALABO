@@ -81,7 +81,8 @@ def plan(request, student, plan_id):
             lessons.append({"id": lesson["id"], "title": lesson["title"], "row": row, "state": services.lesson_state(row),
                             "mini": content.is_mini_lesson(lesson["id"])})
         weeks.append({"week": week["week"], "topic": week["topic"], "lessons": lessons})
-    certificate = next((r for r in rows.values() if r.certificate_id), None)
+    # Shu maqsad daraja uchun sertifikat bitta: oldingi rejada berilgan bo'lsa ham shu ko'rsatiladi.
+    certificate = services.target_certificate(plan)
     return render(request, "learning/plan.html", {
         "student": student, "plan": plan, "weeks": weeks, "certificate": certificate,
         "done": sum(1 for r in rows.values() if r.completed_at), "total": len(rows),
@@ -127,6 +128,7 @@ def lesson(request, student, lesson_id):
         "result": result,
         "pass_percent": content.PASS_PERCENT,
         "next_row": next_row(progress),
+        "target_cert": services.target_certificate(progress.plan) if services.is_mini(progress) else None,
     })
 
 

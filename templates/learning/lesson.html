@@ -77,8 +77,12 @@
     </section>
   {% endif %}
 
-  {% if progress.certificate_id %}
-    <a href="{% url 'learning:certificate' progress.certificate_id %}" class="mt-4 btn btn-primary w-full">Modul sertifikatini ochish</a>
+  {% if progress.completed_at and target_cert %}
+    {% load retest %}{% free_retest_badge student plan.skill link=True %}
+    {% if target_cert.pk != progress.pk %}
+      <p class="mt-4 text-sm text-navy/60">{{ plan.to_label }} maqsadi uchun sertifikat avval berilgan ({{ target_cert.completed_at|date:"d.m.Y" }}). Bitta maqsadga bitta sertifikat va bitta bepul qayta test.</p>
+    {% endif %}
+    <a href="{% url 'learning:certificate' target_cert.certificate_id %}" class="mt-4 btn btn-primary w-full">Modul sertifikatini ochish</a>
   {% endif %}
 
   <form method="post" action="{% url 'learning:lesson' progress.pk %}" class="mt-4 rounded-card bg-white border border-navy/10 p-5 anim-fade-up anim-delay-2">

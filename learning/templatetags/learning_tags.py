@@ -29,9 +29,11 @@ def learning_plans(context):
 
 @register.inclusion_tag("learning/_next_level.html")
 def learning_next(attempt):
-    """Natija sahifasida: keyingi daraja uchun o'quv reja. Eng yuqori darajada ko'rinmaydi."""
+    """Natija sahifasida: «Bepul qayta test ochildi» (skills.access) va keyingi daraja uchun o'quv reja.
+    Reja havolasi eng yuqori darajada ko'rinmaydi."""
     level = attempt.level or 0
-    if attempt.status != attempt.STATUS_FINISHED or level >= 4:
-        return {"show": False}
     skill = attempt.skill
-    return {"show": True, "skill": skill, "to": level + 1, "to_label": skill.level_label(level + 1)}
+    data = {"attempt": attempt, "skill": skill, "show": attempt.status == attempt.STATUS_FINISHED and level < 4}
+    if data["show"]:
+        data.update(to=level + 1, to_label=skill.level_label(level + 1))
+    return data

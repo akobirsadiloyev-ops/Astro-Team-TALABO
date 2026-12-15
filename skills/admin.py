@@ -3,6 +3,7 @@ from django.contrib import admin
 from config.readonly_admin import ReadOnlyAdmin, ReadOnlyInline
 
 from .models import AttemptQuestion, InterviewTurn, Question, Skill, SkillResult, TestAttempt
+from .models import FreeRetest
 
 
 @admin.register(Skill)
@@ -39,6 +40,11 @@ class TestAttemptAdmin(ReadOnlyAdmin):
     list_filter = ["skill", "status"]
     search_fields = ["student__full_name"]
     inlines = [AttemptQuestionInline, InterviewTurnInline]
+
+
+@admin.register(FreeRetest)
+class FreeRetestAdmin(ReadOnlyAdmin):
+    list_display = ["attempt", "lesson", "used_at"]
 
 
 @admin.register(SkillResult)

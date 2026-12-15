@@ -13,6 +13,7 @@ from proctoring import services as proctoring
 from proctoring.models import AuditLog
 
 from . import scoring, services
+from . import access
 from .models import Skill, TestAttempt
 from .seed import bank_missing
 
@@ -39,7 +40,7 @@ def test(request, student, skill_code):
                     messages.error(request, exc.message)
                     return redirect("skills:test", skill_code=skill.code)
             try:
-                services.start_attempt(student, skill, session=session)
+                access.start(student, skill, session=session, demo_confirmed=request.POST.get("demo_pay") == "1")
             except services.BankIncomplete:
                 messages.error(request, f"{skill.name} savol banki hali to'liq emas.")
             return redirect("skills:test", skill_code=skill.code)
@@ -59,7 +60,8 @@ def test(request, student, skill_code):
             request,
             "skills/test_start.html",
             {"skill": skill, "missing": bank_missing(skill), "last": last, "plan": scoring.LEVEL_PLAN,
-             "total": scoring.QUESTIONS_PER_TEST, "max_points": scoring.MAX_POINTS},
+             "total": scoring.QUESTIONS_PER_TEST, "max_points": scoring.MAX_POINTS,
+             **access.page_context(student, skill)},
         )
 
     item = services.current_item(attempt)

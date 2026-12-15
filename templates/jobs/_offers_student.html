@@ -1,0 +1,10 @@
+{% load offer_tags %}{% student_offers student as offers %}
+{% if offers %}
+<section class="{{ offers_class|default:'' }}" aria-labelledby="takliflar">
+  <h2 id="takliflar" class="mb-3 text-sm font-semibold uppercase tracking-wider text-navy/60">Takliflar</h2>
+  <ul class="grid gap-3 sm:grid-cols-2">
+    {% for offer in offers %}{% include "jobs/_offer_card.html" with next=request.get_full_path %}{% endfor %}
+  </ul>
+</section>
+{% offer_script %}
+{% endif %}

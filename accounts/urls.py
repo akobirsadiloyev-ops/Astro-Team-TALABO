@@ -19,4 +19,5 @@ urlpatterns = [
     path("t/kirish/pin/", views.student_return, name="student_return"),
     path("b/royxatdan-otish/", views.employer_register, name="employer_register"),
     path("b/kirish/parol/", views.employer_password_login, name="employer_password_login"),
+    path("holat/", views.status_page, name="status"),
 ]

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load talabo %}
+
+{% block title %}Holat · TALABO{% endblock %}
+{% block bar_width %}max-w-3xl{% endblock %}
+{% block main_width %}max-w-3xl{% endblock %}
+
+{% block content %}
+<h1>Tizim holati</h1>
+<p class="mt-1 text-sm text-navy/60">Faqat haqiqiy foydalanuvchilar, bazadan hozir sanaldi. Demo odamlar sanalmaydi. Server vaqti: {{ s.server_time }}</p>
+
+<section class="mt-5 grid gap-3 sm:grid-cols-3" aria-label="Haqiqiy foydalanuvchilar">
+  {% with c=s.real_users %}
+    <div class="rounded-card bg-white border border-navy/10 p-4">
+      <p class="text-sm text-navy/60">Haqiqiy foydalanuvchilar</p>
+      <p class="mt-1 text-3xl font-extrabold tabular-nums">{% if c %}{{ c.students }}{% else %}—{% endif %}</p>
+      <p class="text-xs text-navy/55">talaba{% if c %} · {{ c.employers }} ta korxona{% endif %}</p>
+    </div>
+    <div class="rounded-card bg-white border border-navy/10 p-4">
+      <p class="text-sm text-navy/60">Tugatilgan testlar</p>
+      <p class="mt-1 text-3xl font-extrabold tabular-nums">{% if c and c.completion_percent is not None %}{{ c.completion_percent }}%{% else %}—{% endif %}</p>
+      <p class="text-xs text-navy/55">{% if c %}{{ c.tests_finished }} / {{ c.tests_started }} boshlangan test{% endif %} · maqsad ≥ {{ s.completion_target }}%</p>
+    </div>
+    <div class="rounded-card bg-white border border-navy/10 p-4">
+      <p class="text-sm text-navy/60">O'rtacha baho</p>
+      <p class="mt-1 text-3xl font-extrabold tabular-nums">{% if c and c.feedback_avg is not None %}{{ c.feedback_avg|num }}<span class="text-lg text-navy/50">/5</span>{% else %}—{% endif %}</p>
+      <p class="text-xs text-navy/55">{% if c %}{{ c.feedback_count }} ta fikr{% endif %}</p>
+    </div>
+  {% endwith %}
+</section>
+{% if s.real_users and not s.real_users.tests_started %}
+  <p class="mt-3 text-sm text-navy/60">Hali haqiqiy foydalanuvchi test boshlamagan. «—» ma'lumot yo'qligini bildiradi.</p>
+{% endif %}
+
+<section class="mt-5 rounded-card bg-white border border-navy/10 p-5">
+  <h2 class="font-semibold">Texnik holat</h2>
+  <dl class="mt-3 divide-y divide-navy/10 text-sm">
+    <div class="flex justify-between gap-4 py-2"><dt class="text-navy/60">Baza</dt>
+      <dd class="font-semibold {% if s.ok %}text-ok{% else %}text-coral{% endif %}">{% if s.ok %}✓ ishlayapti{% else %}✕ javob bermayapti{% endif %}</dd></div>
+    <div class="flex justify-between gap-4 py-2"><dt class="text-navy/60">Versiya</dt><dd class="font-mono">{{ s.version }}</dd></div>
+    <div class="flex justify-between gap-4 py-2"><dt class="text-navy/60">AI</dt>
+      <dd>{% if s.ai.configured %}ulangan{% else %}ulanmagan{% endif %} · <span class="font-mono">{{ s.ai.model }}</span></dd></div>
+    <div class="flex justify-between gap-4 py-2"><dt class="text-navy/60">Shaxsni aniqlash</dt>
+      <dd>{{ s.identity_provider.name }}{% if s.identity_provider.demo %} · demo{% endif %}</dd></div>
+    <div class="flex justify-between gap-4 py-2"><dt class="text-navy/60">Korxona tekshiruvi</dt>
+      <dd>{{ s.company_registry.name }}{% if s.company_registry.demo %} · demo{% endif %}</dd></div>
+    {% if s.real_users %}
+      <div class="flex justify-between gap-4 py-2"><dt class="text-navy/60">Faol vakansiyalar (haqiqiy)</dt><dd class="tabular-nums">{{ s.real_users.vacancies_active }}</dd></div>
+    {% endif %}
+  </dl>
+  <p class="mt-3 text-xs text-navy/55">Monitoring uchun: <a class="underline" href="?format=json">?format=json</a>. Kalit, parol va ism ko'rsatilmaydi.</p>
+</section>
+{% endblock %}

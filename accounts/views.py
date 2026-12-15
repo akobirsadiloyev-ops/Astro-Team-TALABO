@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.db import IntegrityError, transaction
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
@@ -10,6 +11,7 @@ from skills.models import Skill, TestAttempt
 from skills.seed import bank_missing
 
 from . import local_auth
+from . import status as site_status
 from .demo import reset_demo
 from .forms import EmployerLoginForm, EmployerRegisterForm, StudentReturnForm, StudentTryForm
 from .models import Credential, Employer, Proctor, Student
@@ -203,3 +205,21 @@ def employer_password_login(request):
         form.add_error(None, error)
         status = 429 if error == local_auth.blocked_message() else 200
     return render(request, "accounts/password_login.html", {"form": form, "role": "employer"}, status=status)
+
+
+# ---------- /holat/ ----------
+
+
+def status_page(request):
+    """Ochiq holat sahifasi: faqat haqiqiy foydalanuvchilar bazadan sanaladi.
+
+    ?format=json monitoring uchun. Baza ishlasa 200, ishlamasa 503.
+    """
+    data = site_status.collect()
+    code = 200 if data["ok"] else 503
+    if request.GET.get("format") == "json":
+        response = JsonResponse(data, status=code, json_dumps_params={"ensure_ascii": False})
+    else:
+        response = render(request, "accounts/status.html", {"s": data}, status=code)
+    response["Cache-Control"] = "no-store"
+    return response

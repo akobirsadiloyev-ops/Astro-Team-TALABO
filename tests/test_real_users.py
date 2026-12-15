@@ -109,14 +109,29 @@ class StudentReturnTest(TestCase):
         response = self.client.post(RETURN, {"nickname": "yoq_odam", "pin": "583920"})
         self.assertContains(response, "Taxallus yoki PIN noto")
 
-    def test_brute_force_limit_per_ip(self):
-        for _ in range(local_auth.MAX_FAILS_PER_IP):
+    def test_brute_force_limit_per_ip_and_login(self):
+        for _ in range(local_auth.MAX_FAILS_PER_IP_LOGIN):
             self.client.post(RETURN, {"nickname": "Lola", "pin": "000111"})
         # Limitdan keyin to'g'ri PIN ham qabul qilinmaydi.
         response = self.client.post(RETURN, {"nickname": "Lola", "pin": "583920"})
         self.assertEqual(response.status_code, 429)
         self.assertNotIn("student_id", self.client.session)
         self.assertTrue(AuditLog.objects.filter(action="kirish vaqtincha yopildi").exists())
+
+    def test_same_room_ip_is_not_blocked_by_one_student(self):
+        """OTM xonasida hamma bitta IP dan: bitta odamning xatosi boshqa talabani yopmaydi."""
+        self.client.post(TRY, try_post(nickname="Aziz", pin="729104"))
+        self.client.post(reverse("accounts:student_logout"))
+        for _ in range(local_auth.MAX_FAILS_PER_IP_LOGIN):
+            self.client.post(RETURN, {"nickname": "Lola", "pin": "000111"})
+        response = self.client.post(RETURN, {"nickname": "Aziz", "pin": "729104"})
+        self.assertRedirects(response, reverse("accounts:student_profile"))
+
+    def test_brute_force_limit_per_ip_across_logins(self):
+        for i in range(local_auth.MAX_FAILS_PER_IP):
+            self.client.post(RETURN, {"nickname": f"taxmin{i}", "pin": "000111"})
+        response = self.client.post(RETURN, {"nickname": "Lola", "pin": "583920"})
+        self.assertEqual(response.status_code, 429)
 
     def test_brute_force_limit_per_login_from_many_ips(self):
         for i in range(local_auth.MAX_FAILS_PER_LOGIN):
@@ -125,13 +140,13 @@ class StudentReturnTest(TestCase):
         self.assertEqual(response.status_code, 429)
 
     def test_success_clears_failures(self):
-        for _ in range(local_auth.MAX_FAILS_PER_IP - 1):
+        for _ in range(local_auth.MAX_FAILS_PER_IP_LOGIN - 1):
             self.client.post(RETURN, {"nickname": "Lola", "pin": "000111"})
         self.client.post(RETURN, {"nickname": "Lola", "pin": "583920"})
         self.assertEqual(FailedLogin.objects.count(), 0)
 
     def test_old_failures_do_not_block(self):
-        for _ in range(local_auth.MAX_FAILS_PER_IP):
+        for _ in range(local_auth.MAX_FAILS_PER_IP_LOGIN):
             self.client.post(RETURN, {"nickname": "Lola", "pin": "000111"})
         FailedLogin.objects.update(created_at=FailedLogin.objects.first().created_at - local_auth.FAIL_WINDOW)
         response = self.client.post(RETURN, {"nickname": "Lola", "pin": "583920"})

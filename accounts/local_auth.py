@@ -7,8 +7,9 @@ Demo kirish (IdentityProvider, CompanyRegistry) o'zgarmaydi va yonma-yon ishlayd
 Haqiqiy foydalanuvchi is_demo=False bo'ladi va demo ma'lumotni ko'rmaydi.
 Familiya, JSHSHIR, pasport va telefon raqami so'ralmaydi.
 
-Brute-force himoyasi: FAIL_WINDOW ichida bitta IP dan MAX_FAILS_PER_IP ta yoki bitta
-login bo'yicha MAX_FAILS_PER_LOGIN ta noto'g'ri urinishdan keyin kirish vaqtincha yopiladi.
+Brute-force himoyasi: FAIL_WINDOW ichida bitta IP dan bitta login bo'yicha MAX_FAILS_PER_IP_LOGIN ta,
+bitta login bo'yicha jami MAX_FAILS_PER_LOGIN ta yoki bitta IP dan jami MAX_FAILS_PER_IP ta
+noto'g'ri urinishdan keyin kirish vaqtincha yopiladi.
 Hisob bazada (FailedLogin) yuritiladi, shuning uchun bir nechta gunicorn worker'da ham ishlaydi.
 """
 
@@ -31,8 +32,11 @@ LOGIN_SOURCE = "taxallus va PIN"
 EMPLOYER_SOURCE = "STIR va parol"
 TRY_SOURCE = "o'zim sinab ko'raman"
 FAIL_WINDOW = timedelta(minutes=15)
-MAX_FAILS_PER_IP = 5
-MAX_FAILS_PER_LOGIN = 10
+MAX_FAILS_PER_IP_LOGIN = 5   # bitta IP dan bitta login bo'yicha
+MAX_FAILS_PER_LOGIN = 10     # bitta login, har xil IP lardan
+# OTM xonasida hamma talaba bitta public IP dan chiqadi: bitta odamning xatosi butun xonani
+# yopib qo'ymasligi uchun IP bo'yicha umumiy limit kattaroq.
+MAX_FAILS_PER_IP = 30
 
 WRONG_CREDENTIALS = "Taxallus yoki PIN noto'g'ri."
 WRONG_EMPLOYER = "STIR yoki parol noto'g'ri."
@@ -77,9 +81,12 @@ def _recent(now=None):
 
 def is_blocked(ip, role, login):
     recent = _recent()
-    if ip and recent.filter(ip=ip).count() >= MAX_FAILS_PER_IP:
+    same_login = recent.filter(role=role, login_hash=login_hash(role, login))
+    if ip and (
+        same_login.filter(ip=ip).count() >= MAX_FAILS_PER_IP_LOGIN or recent.filter(ip=ip).count() >= MAX_FAILS_PER_IP
+    ):
         return True
-    return recent.filter(role=role, login_hash=login_hash(role, login)).count() >= MAX_FAILS_PER_LOGIN
+    return same_login.count() >= MAX_FAILS_PER_LOGIN
 
 
 def record_failure(ip, role, login):

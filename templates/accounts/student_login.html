@@ -6,6 +6,41 @@
 <a href="{% url 'accounts:home' %}" class="text-sm text-navy/60 hover:text-navy">← Bosh sahifa</a>
 <h1 class="mt-3">Talaba sifatida kirish</h1>
 
+<details id="sinab" class="mt-4 rounded-card bg-white border border-teal/40 group" {% if try_form.is_bound %}open{% endif %}>
+  <summary class="cursor-pointer list-none flex items-center justify-between gap-3 px-4 min-h-[60px] py-3">
+    <span>
+      <span class="block font-semibold">O'zim sinab ko'raman</span>
+      <span class="block text-sm text-navy/60">Faqat taxallus. Familiya va telefon so'ralmaydi.</span>
+    </span>
+    <span class="text-teal text-xl transition group-open:rotate-90" aria-hidden="true">›</span>
+  </summary>
+  <form method="post" action="{% url 'accounts:student_try' %}" class="px-4 pb-4" novalidate>
+    {% csrf_token %}
+    {% for error in try_form.non_field_errors %}<p class="text-sm text-coral">{{ error }}</p>{% endfor %}
+    <label class="block">
+      <span class="text-sm font-semibold">{{ try_form.nickname.label }}</span>
+      {{ try_form.nickname }}
+    </label>
+    {% for error in try_form.nickname.errors %}<p class="mt-1 text-sm text-coral">{{ error }}</p>{% endfor %}
+
+    <label class="block mt-3">
+      <span class="text-sm font-semibold">{{ try_form.pin.label }}</span>
+      {{ try_form.pin }}
+      <span class="block mt-1 text-xs text-navy/55">Qaytib kirish uchun. Qo'ymasangiz, chiqqach shu profilga qaytib bo'lmaydi.</span>
+    </label>
+    {% for error in try_form.pin.errors %}<p class="mt-1 text-sm text-coral">{{ error }}</p>{% endfor %}
+
+    <label class="mt-3 flex items-start gap-2.5 text-sm min-h-[44px]">
+      {{ try_form.consent }}
+      <span>{{ try_form.consent.label }}</span>
+    </label>
+    {% for error in try_form.consent.errors %}<p class="text-sm text-coral">{{ error }}</p>{% endfor %}
+
+    <button type="submit" class="btn btn-primary w-full mt-3">Boshlash</button>
+    <p class="mt-3 text-center text-sm"><a href="{% url 'accounts:student_return' %}" class="font-semibold text-teal hover:underline">Taxallus va PIN bilan qaytish</a></p>
+  </form>
+</details>
+
 <div class="mt-4 rounded-card bg-white border border-navy/10 p-4 flex items-start gap-3">
   <span class="shrink-0 rounded-lg bg-navy text-white text-xs font-bold px-2 py-1">{{ provider.name }}</span>
   <p class="text-sm text-navy/70">{% if provider.is_demo %}Demo rejimda OneID o'rniga o'ylab topilgan talabalar ro'yxati turadi. Bittasini tanlang.{% else %}Davlat xizmatlari orqali kiring.{% endif %}</p>

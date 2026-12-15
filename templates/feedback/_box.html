@@ -1,0 +1,28 @@
+<section id="fikr" class="mt-4 rounded-card bg-white border border-navy/10 p-5">
+  {% if given %}
+    <h2 class="font-semibold">Fikringiz uchun rahmat</h2>
+    <p class="mt-1 text-sm text-navy/60">Bahongiz: {{ given.rating }}/5. Fikrlar testni yaxshilash uchun o'qiladi.</p>
+  {% else %}
+    <h2 class="font-semibold">Test sizga qanday bo'ldi?</h2>
+    <p class="mt-1 text-sm text-navy/60">1 dan 5 gacha baho bering. Natijangizga ta'sir qilmaydi.</p>
+    <form method="post" action="{% url 'feedback:submit' attempt.pk %}" class="mt-3">
+      {% csrf_token %}
+      <fieldset>
+        <legend class="sr-only">Baho, 1 dan 5 gacha</legend>
+        <div class="grid grid-cols-5 gap-2">
+          {% for value in ratings %}
+            <div class="pick relative">
+              <input type="radio" name="rating" id="rating-{{ value }}" value="{{ value }}" required>
+              <label for="rating-{{ value }}" class="flex items-center justify-center rounded-xl border border-navy/15 bg-white h-12 text-lg font-bold" aria-label="{{ value }} ball">{{ value }}</label>
+            </div>
+          {% endfor %}
+        </div>
+        <p class="mt-1 flex justify-between text-xs text-navy/50"><span>Yomon</span><span>Juda yaxshi</span></p>
+      </fieldset>
+      <label for="fikr-izoh" class="block mt-3 text-sm font-semibold">Izoh (ixtiyoriy)</label>
+      <textarea id="fikr-izoh" name="comment" rows="3" maxlength="{{ comment_max }}" placeholder="Nima yoqdi, nima qiyin bo'ldi?"
+                class="mt-1 w-full rounded-xl border border-navy/20 bg-white px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-teal focus:border-teal"></textarea>
+      <button type="submit" class="btn btn-ghost w-full mt-3">Fikr yuborish</button>
+    </form>
+  {% endif %}
+</section>

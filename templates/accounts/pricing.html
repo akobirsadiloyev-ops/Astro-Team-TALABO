@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Narxlar · TALABO{% endblock %}
+{% block bar_width %}max-w-4xl{% endblock %}
+{% block main_width %}max-w-4xl{% endblock %}
+
+{% block content %}
+<a href="{% url 'accounts:home' %}" class="text-sm text-navy/60 hover:text-navy">← Bosh sahifa</a>
+<h1 class="mt-3">Narxlar</h1>
+
+<div class="mt-4 rounded-card border border-amber/60 bg-amber/10 p-4" role="note">
+  <p class="font-semibold">{{ note }}</p>
+  <p class="mt-1 text-sm text-navy/70">{{ no_charge }}</p>
+</div>
+
+<p class="mt-4 text-sm text-navy/70">Birinchi urinish bepul, keyingisi pullik.</p>
+
+<div class="mt-4 grid gap-4 md:grid-cols-2">
+  {% for plan in plans %}
+    <section class="rounded-card bg-white border border-navy/10 p-5 flex flex-col" aria-labelledby="plan-{{ forloop.counter }}">
+      <h2 id="plan-{{ forloop.counter }}" class="text-xl font-bold">{{ plan.who }}</h2>
+
+      <h3 class="mt-4 text-sm font-semibold uppercase tracking-wider text-ok">Bepul</h3>
+      <ul class="mt-2 space-y-1.5 text-sm">
+        {% for item in plan.free %}
+          <li class="flex gap-2"><span class="text-ok font-bold" aria-hidden="true">✓</span>{{ item }}</li>
+        {% endfor %}
+      </ul>
+
+      <h3 class="mt-5 text-sm font-semibold uppercase tracking-wider text-navy/60">Pullik</h3>
+      <ul class="mt-2 divide-y divide-navy/10 text-sm">
+        {% for row in plan.paid %}
+          <li class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2">
+            <span>{{ row.item }}</span>
+            <span class="{% if row.is_set %}font-semibold tabular-nums{% else %}text-navy/55 italic{% endif %}">{{ row.price_label }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

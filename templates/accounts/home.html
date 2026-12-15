@@ -5,6 +5,7 @@
 
 {% block bar_width %}max-w-6xl{% endblock %}
 {% block main_width %}max-w-6xl{% endblock %}
+{% block header_right %}<a href="{% url 'accounts:pricing' %}" class="text-sm font-semibold text-navy/70 hover:text-teal min-h-[44px] inline-flex items-center">Narxlar</a>{% endblock %}
 
 {% block hero %}
 <section class="h-hero">
@@ -161,6 +162,7 @@
       {% if contact_email %}<p>Pochta: <a class="underline" href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>{% endif %}
       {% if contact_telegram %}<p>Telegram: <a class="underline" href="https://t.me/{{ contact_telegram|cut:'@' }}" rel="noopener">{{ contact_telegram }}</a></p>{% endif %}
       <p>Demo'dagi barcha odam va korxona o'ylab topilgan.</p>
+      <p><a class="underline" href="{% url 'accounts:pricing' %}">Narxlar</a> · <a class="underline" href="{% url 'accounts:status' %}">Holat</a></p>
     </div>
   </div>
 </footer>

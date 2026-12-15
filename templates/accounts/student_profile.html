@@ -40,6 +40,7 @@
 <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
   <section class="anim-fade-up anim-delay-1">
     <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-navy/60">Ko'nikmalarim</h2>
+    <a href="{% url 'accounts:student_resume' %}" class="-mt-1 mb-3 inline-flex items-center min-h-[44px] text-sm font-semibold text-teal hover:underline">Rezyumeni chop etish →</a>
     {% if results %}
       <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
         {% for r in results %}

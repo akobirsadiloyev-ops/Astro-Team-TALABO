@@ -124,6 +124,7 @@
   </section>
 {% endif %}
 
+{% load feedback_tags %}{% feedback_box attempt %}
 <a href="{% url 'accounts:student_profile' %}" class="btn btn-primary w-full mt-5">Davom etish</a>
 {% endblock %}
 

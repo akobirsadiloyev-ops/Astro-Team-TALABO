@@ -1,6 +1,8 @@
 from django.contrib import admin
 
-from .models import Employer, Proctor, Student
+from config.readonly_admin import ReadOnlyAdmin
+
+from .models import Credential, Employer, Proctor, Student
 
 
 @admin.register(Student)
@@ -21,3 +23,13 @@ class EmployerAdmin(admin.ModelAdmin):
 class ProctorAdmin(admin.ModelAdmin):
     list_display = ["full_name", "university"]
     search_fields = ["full_name", "university"]
+
+
+@admin.register(Credential)
+class CredentialAdmin(ReadOnlyAdmin):
+    """Faqat o'qiladi. Parol xeshi ko'rsatilmaydi."""
+
+    list_display = ["login", "role", "student", "employer", "created_at", "last_login_at"]
+    list_filter = ["role"]
+    search_fields = ["login"]
+    exclude = ["password"]

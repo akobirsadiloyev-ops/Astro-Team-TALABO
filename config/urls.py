@@ -12,4 +12,5 @@ urlpatterns = [
     path("t/", include("jobs.student_urls")),
     path("b/", include("jobs.urls")),
     path("otm/", include("proctoring.urls")),
+    path("", include("feedback.urls")),
 ]

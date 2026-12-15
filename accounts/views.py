@@ -1,4 +1,6 @@
 from django.contrib import messages
+from django.db import IntegrityError, transaction
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
@@ -8,8 +10,11 @@ from proctoring.models import AuditLog
 from skills.models import Skill, TestAttempt
 from skills.seed import bank_missing
 
+from . import local_auth, pricing
+from . import status as site_status
 from .demo import reset_demo
-from .models import Employer, Proctor, Student
+from .forms import EmployerLoginForm, EmployerRegisterForm, StudentReturnForm, StudentTryForm
+from .models import Credential, Employer, Proctor, Student
 from .session import ROLES, current, login_role, logout_role, role_required
 
 ROLE_NAMES = {"student": "talaba", "employer": "ish beruvchi", "proctor": "nazoratchi"}
@@ -52,7 +57,17 @@ def student_login(request):
             login_role(request, "student", student)
             AuditLog.record(actor("student", student), "kirish", provider.name)
             return redirect("accounts:student_profile")
-    return render(request, "accounts/student_login.html", {"provider": provider, "people": provider.choices(ROLE_STUDENT)})
+    return render_student_login(request, provider)
+
+
+def render_student_login(request, provider=None, try_form=None, status=200):
+    provider = provider or get_identity_provider()
+    return render(
+        request,
+        "accounts/student_login.html",
+        {"provider": provider, "people": provider.choices(ROLE_STUDENT), "try_form": try_form or StudentTryForm()},
+        status=status,
+    )
 
 
 @role_required("student")
@@ -76,6 +91,9 @@ def employer_login(request):
         company = registry.lookup(stir)
         if company is None:
             messages.error(request, "STIR 9 ta raqamdan iborat bo'lishi kerak.")
+        elif local_auth.has_password(company.stir):
+            # Parol bilan ro'yxatdan o'tgan korxonaga faqat STIR bilan kirib bo'lmaydi.
+            messages.error(request, "Bu STIR parol bilan ro'yxatdan o'tgan. «Parol bilan kirish» orqali kiring.")
         else:
             employer, _ = Employer.objects.get_or_create(
                 stir=company.stir,
@@ -111,3 +129,108 @@ def logout(request, role):
         AuditLog.record(actor(role, obj), "chiqish")
     logout_role(request, role)
     return redirect("accounts:home")
+
+
+# ---------- Haqiqiy foydalanuvchi (TZ: «Haqiqiy foydalanuvchilar») ----------
+
+
+@require_POST
+def student_try(request):
+    """«O'zim sinab ko'raman»: faqat taxallus va rozilik. PIN qo'yilsa keyin qaytib kirish mumkin."""
+    form = StudentTryForm(request.POST)
+    if not form.is_valid():
+        return render_student_login(request, try_form=form, status=400)
+    nickname, pin = form.cleaned_data["nickname"], form.cleaned_data["pin"]
+    try:
+        with transaction.atomic():
+            student = Student.objects.create(full_name=nickname, is_demo=False)
+            if pin:
+                local_auth.create_credential(Credential.ROLE_STUDENT, nickname, pin, student)
+    except IntegrityError:
+        form.add_error("nickname", "Bu taxallus band. Boshqasini tanlang yoki PIN bilan qayting.")
+        return render_student_login(request, try_form=form, status=400)
+    login_role(request, "student", student)
+    AuditLog.record(actor("student", student), "ro'yxatdan o'tdi", local_auth.TRY_SOURCE + (", PIN bilan" if pin else ""))
+    AuditLog.record(actor("student", student), "kirish", local_auth.TRY_SOURCE)
+    if pin:
+        messages.success(request, "Xush kelibsiz! Qaytib kirish uchun taxallus va PIN kerak bo'ladi.")
+    else:
+        messages.success(request, "Xush kelibsiz! PIN qo'ymadingiz: chiqib ketsangiz, bu profilga qaytib bo'lmaydi.")
+    return redirect("accounts:student_profile")
+
+
+def student_return(request):
+    """Taxallus va PIN bilan qaytish. Brute-force: local_auth dagi limit."""
+    form = StudentReturnForm(request.POST or None)
+    status = 200
+    if request.method == "POST" and form.is_valid():
+        student, error = local_auth.authenticate(request, Credential.ROLE_STUDENT, form.cleaned_data["nickname"], form.cleaned_data["pin"])
+        if student is not None:
+            login_role(request, "student", student)
+            AuditLog.record(actor("student", student), "kirish", local_auth.LOGIN_SOURCE)
+            return redirect("accounts:student_profile")
+        form.add_error(None, error)
+        status = 429 if error == local_auth.blocked_message() else 200
+    return render(request, "accounts/password_login.html", {"form": form, "role": "student"}, status=status)
+
+
+def employer_register(request):
+    form = EmployerRegisterForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        data = form.cleaned_data
+        try:
+            with transaction.atomic():
+                employer = Employer.objects.create(name=data["name"], stir=data["stir"], region=data.get("region", ""), is_demo=False)
+                local_auth.create_credential(Credential.ROLE_EMPLOYER, data["stir"], data["password"], employer)
+        except IntegrityError:
+            form.add_error("stir", "Bu STIR bilan korxona allaqachon bor.")
+        else:
+            login_role(request, "employer", employer)
+            AuditLog.record(actor("employer", employer), "ro'yxatdan o'tdi", local_auth.EMPLOYER_SOURCE)
+            AuditLog.record(actor("employer", employer), "kirish", local_auth.EMPLOYER_SOURCE)
+            messages.success(request, "Korxona ro'yxatdan o'tdi. Birinchi vakansiyani joylang.")
+            return redirect("jobs:vacancy_new")
+    return render(request, "accounts/register_employer.html", {"form": form, "registry": get_company_registry()})
+
+
+def employer_password_login(request):
+    form = EmployerLoginForm(request.POST or None)
+    status = 200
+    if request.method == "POST" and form.is_valid():
+        employer, error = local_auth.authenticate(request, Credential.ROLE_EMPLOYER, form.cleaned_data["stir"], form.cleaned_data["password"])
+        if employer is not None:
+            login_role(request, "employer", employer)
+            AuditLog.record(actor("employer", employer), "kirish", local_auth.EMPLOYER_SOURCE)
+            return redirect("jobs:vacancy_new")
+        form.add_error(None, error)
+        status = 429 if error == local_auth.blocked_message() else 200
+    return render(request, "accounts/password_login.html", {"form": form, "role": "employer"}, status=status)
+
+
+# ---------- /narxlar/ ----------
+
+
+def pricing_page(request):
+    return render(
+        request,
+        "accounts/pricing.html",
+        {"plans": pricing.plans(), "note": pricing.PRICING_NOTE, "no_charge": pricing.NO_CHARGE_NOTE},
+    )
+
+
+# ---------- /holat/ ----------
+
+
+def status_page(request):
+    """Ochiq holat sahifasi: faqat haqiqiy foydalanuvchilar bazadan sanaladi.
+
+    ?format=json monitoring uchun. Baza ishlasa 200, ishlamasa 503.
+    """
+    data = site_status.collect()
+    code = 200 if data["ok"] else 503
+    if request.GET.get("format") == "json":
+        response = JsonResponse(data, status=code, json_dumps_params={"ensure_ascii": False})
+    else:
+        response = render(request, "accounts/status.html", {"s": data}, status=code)
+    response["Cache-Control"] = "no-store"
+    return response

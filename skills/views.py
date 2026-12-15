@@ -8,11 +8,12 @@ from django.views.decorators.http import require_POST
 from ai import client as ai_client
 from ai import interview as ai_interview
 
+from accounts import pricing
 from accounts.session import role_required
 from proctoring import services as proctoring
 from proctoring.models import AuditLog
 
-from . import scoring, services
+from . import retest, scoring, services
 from .models import Skill, TestAttempt
 from .seed import bank_missing
 
@@ -29,6 +30,10 @@ def test(request, student, skill_code):
     if request.method == "POST":
         action = request.POST.get("action")
         if action == "start" and attempt is None:
+            # TZ «To'lov»: 1-test bepul, keyingisi pullik. MVP'da pul yechilmaydi, «Pullik (demo)» oynasi tasdiqlanadi.
+            demo_paid = request.POST.get("demo_paid") == "1"
+            if retest.gate(student, skill).is_paid and not demo_paid:
+                return redirect(reverse("skills:test", args=[skill.code]) + "?pullik=1")
             session = None
             code = request.POST.get("session_code", "").strip()
             if code:
@@ -39,7 +44,9 @@ def test(request, student, skill_code):
                     messages.error(request, exc.message)
                     return redirect("skills:test", skill_code=skill.code)
             try:
-                services.start_attempt(student, skill, session=session)
+                retest.start_attempt(student, skill, session=session, demo_paid=demo_paid)
+            except retest.PaymentRequired:
+                return redirect(reverse("skills:test", args=[skill.code]) + "?pullik=1")
             except services.BankIncomplete:
                 messages.error(request, f"{skill.name} savol banki hali to'liq emas.")
             return redirect("skills:test", skill_code=skill.code)
@@ -59,7 +66,9 @@ def test(request, student, skill_code):
             request,
             "skills/test_start.html",
             {"skill": skill, "missing": bank_missing(skill), "last": last, "plan": scoring.LEVEL_PLAN,
-             "total": scoring.QUESTIONS_PER_TEST, "max_points": scoring.MAX_POINTS},
+             "total": scoring.QUESTIONS_PER_TEST, "max_points": scoring.MAX_POINTS,
+             "gate": retest.gate(student, skill), "show_paid": request.GET.get("pullik") == "1",
+             "test_price": pricing.price_label("student_test")},
         )
 
     item = services.current_item(attempt)

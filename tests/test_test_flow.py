@@ -66,7 +66,8 @@ class TestFlowBase(TestCase):
         self.electric = Skill.objects.get(code="electric")
 
     def start(self, skill):
-        self.client.post(reverse("skills:test", args=[skill.code]), {"action": "start"})
+        # 2-urinishdan boshlab test pullik: «Pullik (demo)» oynasi tasdiqlangan (pul yechilmaydi). tests/test_retest.py
+        self.client.post(reverse("skills:test", args=[skill.code]), {"action": "start", "demo_paid": "1"})
         return TestAttempt.objects.filter(student=self.student, skill=skill).latest("started_at")
 
     def answer_current(self, skill, correct=True):

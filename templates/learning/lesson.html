@@ -78,6 +78,9 @@
   {% endif %}
 
   {% if progress.certificate_id %}
+    {% if not progress.retest_used_at and plan.skill.is_active %}
+      <p class="mt-4 rounded-card border border-ok/40 bg-ok/10 px-4 py-3 text-sm font-semibold"><span class="text-ok">✓</span> Sertifikat va bepul qayta test ochildi</p>
+    {% endif %}
     <a href="{% url 'learning:certificate' progress.certificate_id %}" class="mt-4 btn btn-primary w-full">Modul sertifikatini ochish</a>
   {% endif %}
 

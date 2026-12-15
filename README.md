@@ -25,7 +25,7 @@ Uch rol bitta brauzerda alohida ishlaydi: bir oynada talaba, boshqasida nazoratc
 Bosh sahifadagi «Qayta boshlash» tugmasi demo ma'lumotni boshlang'ich holatga qaytaradi. Haqiqiy foydalanuvchilarning natijalariga tegmaydi.
 
 **Demo ssenariy:**
-1. Rustam «Ofis menejeri» vakansiyasini joylaydi: Excel B1, ingliz tili B1, kompyuter B1, Buxoro. Reyting: Madina 88%, Dilnoza 72%, Sardor 71%, Javohir 68%.
+1. Rustam «Ofis menejeri» vakansiyasini joylaydi (forma yoki AI matn orqali): Excel B1, ingliz tili B1, kompyuter B1, Buxoro. Reyting: Madina 88%, Dilnoza 72%, Sardor 71%, Javohir 68%.
 2. Nazoratchi seans ochadi. Dilnoza ekrandagi kodni kiritib, Excel testini OTM nazoratida topshiradi.
 3. Dilnoza Excel B1 olsa, ishonch balli 50, moslik 91% bo'ladi va u reytingda birinchi o'ringa chiqadi.
 
@@ -49,7 +49,9 @@ Bosh sahifadagi «Qayta boshlash» tugmasi demo ma'lumotni boshlang'ich holatga 
 - **Vakansiya formasi** (qo'lda to'ldiriladi), **nomzodlar reytingi**, «Nega mos?» izohi va «Faqat OTM nazoratida» filtri.
 - **Jurnal.** Kirish, seans ochish va yopish, test boshlanishi, tab chiqishi, rad etilgan kod va boshqa amallar `AuditLog` ga yoziladi. Jurnalni o'zgartirib ham, o'chirib ham bo'lmaydi.
 - **Admin panel.** Savol banki boshqariladi. Natija, urinish, seans va jurnal faqat o'qiladi.
-- **Testlar.** `tests/` papkasida 74 ta unit test. Ular reyting raqamlarini, ball chegaralarini, tab chiqishini, OTM kodini va Caddy ortidagi sozlamalarni tekshiradi.
+- **Korxona savollari va ariza.** Ish beruvchi 3 tagacha savol va har biriga mezon qo'shadi; mezonsiz savol saqlanmaydi. Ish sharoiti (og'ir yuk, balandlik, tungi smena, ochiq havo) nomzodning «O'zi bildirgan» javobi sifatida ko'rinadi. Talaba `/t/ishlar/` da mos ishlarni ko'radi va `/t/ariza/<id>/` da javob yozadi (90 soniya, paste o'chiq). Savolli vakansiyada M' = 0,7M + 0,3K; javob bermaganlar «Javob kutilmoqda» guruhida. Elektrik demo reytingi: Jasur 92%, Bekzod 85%, Otabek 33%.
+- **AI (kalit `.env` da bo'lsa).** Testdan keyin AI suhbat: 2 savol, 90 soniya, paste o'chiq, 0–5 ball; jami 4 dan past bo'lsa daraja bir pog'ona tushadi, AI darajani hech qachon oshirmaydi. Vakansiya formasida matn yoki ovoz (uz-UZ) bo'yicha AI formani to'ldiradi, odam tahrirlaydi. AI korxona savollariga javobni mezon bo'yicha baholaydi. Kalit bo'lmasa yoki AI javob bermasa sayt ishlashda davom etadi, soxta ball qo'yilmaydi.
+- **Testlar.** `tests/` papkasida 96 ta unit test (AI mock qilingan). Ular reyting raqamlarini, ball chegaralarini, tab chiqishini, OTM kodini va Caddy ortidagi sozlamalarni tekshiradi.
 
 Repo'dagi savollar demo uchun. Haqiqiy savol banki yopiq saqlanadi.
 
@@ -124,16 +126,13 @@ Serverda (Ubuntu 24.04): `DATABASE_URL` PostgreSQL'ga yo'naltiriladi va `DEBUG=F
 - **OneID.** Haqiqiy kirish yo'q, o'ylab topilgan talabalar ro'yxatidan tanlanadi.
 - **STIR.** Soliq bazasida tekshirilmaydi, har qanday 9 xonali raqam qabul qilinadi.
 - **Demo ma'lumotlar.** Odamlar, korxonalar va maoshlar o'ylab topilgan. Demo nomzodlarning boshlang'ich natijalari test topshirilmasdan `seed/demo.json` dan yoziladi.
-- **AI suhbat.** Hali ulanmagan. Har natijada S = 0 va kulrang «AI suhbat: keyingi bosqich» belgisi turadi.
+- **AI.** Kalit qo'yilmasa AI funksiyalari o'chiq: S = 0 va kulrang «AI suhbat: keyingi bosqich» belgisi turadi, vakansiya qo'lda to'ldiriladi, korxona savollariga javob baholanmaydi.
 - **To'lov.** Hech qanday to'lov va limit yo'q.
 
 Haqiqiy JSHSHIR, pasport va telefon raqami hech qayerda so'ralmaydi.
 
 ## Keyingi bosqich
 
-- AI suhbat: testdan keyin 2 ta savol, 0–5 ball, darajani faqat pasaytira oladi
-- AI vakansiya: ish beruvchining matnidan formani avtomatik to'ldirish
-- Korxonaning o'z savollari va ish sharoiti, M' = 0,7M + 0,3K
 - O'quv reja, mini dars va bepul qayta test
 - Real OneID va STIR (soliq bazasi)
 

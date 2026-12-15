@@ -21,4 +21,6 @@ urlpatterns = [
     path("b/kirish/parol/", views.employer_password_login, name="employer_password_login"),
     path("holat/", views.status_page, name="status"),
     path("narxlar/", views.pricing_page, name="pricing"),
+    path("t/rezyume/", views.student_resume, name="student_resume"),
+    path("b/vakansiya/<int:vacancy_id>/rezyume/<int:student_id>/", views.candidate_resume, name="candidate_resume"),
 ]

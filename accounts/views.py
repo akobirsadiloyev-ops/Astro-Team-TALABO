@@ -234,3 +234,28 @@ def status_page(request):
         response = render(request, "accounts/status.html", {"s": data}, status=code)
     response["Cache-Control"] = "no-store"
     return response
+
+
+@role_required("student")
+def student_resume(request, student):
+    from .resume import resume_context
+
+    return render(request, "accounts/resume.html", {**resume_context(student), "back_url": "accounts:student_profile"})
+
+
+@role_required("employer")
+def candidate_resume(request, employer, vacancy_id, student_id):
+    # Faqat o'z vakansiyasining reytingidagi nomzod: boshqasi 404.
+    from django.http import Http404
+    from django.shortcuts import get_object_or_404
+
+    from jobs.matching import rank_candidates
+    from jobs.models import Vacancy
+
+    from .resume import resume_context
+
+    vacancy = get_object_or_404(Vacancy, pk=vacancy_id, employer=employer)
+    match = next((m for m in rank_candidates(vacancy) if m.student.pk == student_id), None)
+    if match is None:
+        raise Http404
+    return render(request, "accounts/resume.html", {**resume_context(match.student), "vacancy": vacancy})

@@ -5,8 +5,8 @@ PRICES dagi None sahifada «Narx jamoa tomonidan belgilanadi» bo'lib chiqadi.
 """
 
 PRICING_NOTE = "Narxlar sinov bosqichida, to'lov hali ulanmagan"
-# «Pullik (demo)» oynasi hali qurilmagan: u qo'shilganda bu matn TZ dagidek yangilanadi.
-NO_CHARGE_NOTE = "MVP'da pul yechilmaydi, limitlar hozircha qo'llanmaydi."
+# «Pullik (demo)» oynasi testda ishlaydi (skills/access.py). Rezyume va vakansiya limiti hali qo'llanmaydi.
+NO_CHARGE_NOTE = "MVP'da pul yechilmaydi: ko'nikmadan 2-testda «Pullik (demo)» oynasi chiqadi, demo'da bepul davom etasiz."
 UNSET_PRICE = "Narx jamoa tomonidan belgilanadi"
 CURRENCY = "so'm"
 

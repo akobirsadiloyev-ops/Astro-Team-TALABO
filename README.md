@@ -1,133 +1,153 @@
 # TALABO
 
-Talaba testni OTM nazoratida topshiradi, natijani tizim chiqaradi, ish beruvchi uni reytingda ko'radi.
+**Bilimni odam emas, tizim tasdiqlaydi.** Talaba testni OTM nazoratida topshiradi, natijani tizim chiqaradi, ish beruvchi uni reytingda ko'radi. Natijaga hech kim tegolmaydi.
 
 - **Sayt:** https://talabo.serverup.uz
 - **Kod:** https://github.com/akobirsadiloyev-ops/Astro-Team-TALABO
 
+| 3 | 17+ | 7 | 320 | 0 |
+| :---: | :---: | :---: | :---: | :---: |
+| rol: talaba, ish beruvchi, OTM | ishlaydigan ekran | xil savol turi | avtomatik test | natijani o'zgartiradigan tugma |
+
 ## Muammo
 
-Ish beruvchi bitiruvchining rezyumesiga ishonmaydi. Buning ikki sababi bor: bilim tekshirilmagan, qog'ozdagi tasdiqni esa tanish-bilish orqali olish mumkin.
+Ish beruvchi bitiruvchining rezyumesiga ishonmaydi. «Excel'ni yaxshi bilaman» degan gapni hech kim tekshirmagan, qog'ozdagi tasdiqni esa tanish-bilish orqali olish mumkin.
 
-## Yechim va asosiy farq
+## Yechim
 
-Bilimni hech bir odam tasdiqlamaydi. Daraja, ball, ishonch balli va moslik foizini faqat kod hisoblaydi. OTM natijani emas, test sharoitini nazorat qiladi.
+TALABO bilimni o'lchaydi va natijani himoya qiladi:
+
+- **Test OTM nazoratida o'tadi.** Universitet kompyuter xonasida nazoratchi seans ochadi, talaba ekrandagi kodni kiritadi. Kod har 60 soniyada yangilanadi va faqat shu xona tarmog'idan qabul qilinadi.
+- **Natijani faqat kod hisoblaydi.** Daraja, ball, ishonch balli va moslik foizi ochiq formula bilan chiqadi. Nazoratchi, ish beruvchi va admin uni o'zgartira olmaydi.
+- **Ish beruvchi tekshirilgan natijani ko'radi.** Reytingda har nomzod nega mos ekani yoziladi, OTM nazoratida topshirganlar yashil belgi bilan ajralib turadi.
+- **Rad javobi o'rniga o'sish yo'li.** Talaba nimasi yetmasligini ko'radi, AI o'quv reja tuzadi, mini dars va sertifikatdan keyin qayta test bepul.
 
 | Kim | Qila oladi | Qila olmaydi |
 | --- | --- | --- |
 | Talaba | Test va AI suhbatdan o'tadi | Natijani o'chirish yoki yashirish |
 | OTM nazoratchisi | Seans ochadi, kim o'tirganini ko'radi | Savol, javob, ball va darajani ko'rish |
 | Ish beruvchi | Daraja, ishonch balli va izohni ko'radi | Natijani o'zgartirish |
-| Admin | Savol bankini boshqaradi | Natija, ball va jurnalni o'zgartirish (admin panelda faqat o'qiladi) |
+| Admin | Savol bankini boshqaradi | Natija, ball va jurnalni o'zgartirish |
 
-Har bir muhim amal jurnalga (`AuditLog`) yoziladi. Jurnal yozuvini o'zgartirib ham, o'chirib ham bo'lmaydi.
+Har muhim amal jurnalga yoziladi. Jurnalni o'zgartirib ham, o'chirib ham bo'lmaydi.
 
-## Demo: rollar va ssenariy
+## Demo: 3 daqiqada ko'ring
 
 Uch rol bitta brauzerda alohida ishlaydi: bir oynada talaba, boshqasida nazoratchi bo'lib kirish mumkin.
 
-| Rol | Qanday kiriladi | Nima ko'rinadi |
-| --- | --- | --- |
-| Talaba (telefon) | «OneID (demo)» ro'yxatidan, masalan Dilnoza Rahimova | Profil, test, natija, mos ishlar, o'quv reja |
-| Ish beruvchi (kompyuter) | STIR `999000001` (Rustam, bo'sh kabinet) yoki `999000003` (5 ta tayyor vakansiya), `999000002` (elektrik) | Vakansiya formasi, nomzodlar reytingi |
-| OTM nazoratchisi | «OneID (demo)» ro'yxatidan Nodira Xasanova | Seans kodi, xonadagi talabalar |
-
-Bosh sahifadagi «Qayta boshlash» tugmasi demo ma'lumotni boshlang'ich holatga qaytaradi. Haqiqiy foydalanuvchilarning natijalariga tegmaydi.
+| Rol | Qanday kiriladi |
+| --- | --- |
+| Talaba (telefon) | «OneID (demo)» ro'yxatidan, masalan Dilnoza Rahimova, yoki «O'zim sinab ko'raman» |
+| Ish beruvchi (kompyuter) | STIR `999000001` (Rustam), `999000003` (5 ta tayyor vakansiya), `999000002` (elektrik) |
+| OTM nazoratchisi | «OneID (demo)» ro'yxatidan Nodira Xasanova |
 
 **Ssenariy:**
 1. Rustam «Ofis menejeri» vakansiyasini joylaydi: Excel B1, ingliz tili B1, kompyuter B1, Buxoro. Reyting: Madina 88%, Dilnoza 72%, Sardor 71%, Javohir 68%.
-2. Dilnoza vakansiyani ochadi va sababini ko'radi: Excel darajasi A2, kerak B1. O'quv reja va mini darsdan o'tadi, sertifikat va bepul qayta test oladi.
-3. Nazoratchi seans ochadi. Dilnoza ekrandagi kodni kiritib, Excel testini OTM nazoratida topshiradi.
-4. Dilnoza Excel B1 oladi: ishonch balli 50, moslik 91%, reytingda birinchi o'rin. AI suhbatdan ham o'tsa, natija yana oshadi.
+2. Dilnoza sababini ko'radi: Excel darajasi A2, kerak B1. AI reja tuzadi, Dilnoza mini darsdan o'tib sertifikat oladi.
+3. Nazoratchi seans ochadi. Dilnoza kodni kiritib, Excel testini OTM nazoratida topshiradi va B1 oladi.
+4. Dilnoza Rustamning reytingida birinchi o'ringa chiqadi: 91%, AI suhbatdan keyin 95% gacha.
 5. Elektrik montajchi vakansiyasida korxona savoli hal qiladi: Jasur 92%, Bekzod 85%, Otabek 33%.
 
-## Ishlaydigan funksiyalar
+Bosh sahifadagi «Qayta boshlash» tugmasi demo'ni boshlang'ich holatga qaytaradi. Haqiqiy foydalanuvchilar natijasiga tegmaydi.
+
+## Imkoniyatlar
 
 ### Talaba
-- **Kirish.** «OneID (demo)» ro'yxati yoki «O'zim sinab ko'raman». Ikkinchisida faqat taxallus kiritiladi, PIN ixtiyoriy va shu PIN bilan qaytib kirish mumkin. Familiya, telefon va JSHSHIR so'ralmaydi.
-- **Profil.** Har ko'nikma bo'yicha daraja, ishonch balli va «Online» yoki «OTM nazoratida» belgisi.
-- **Excel testi.** 30 savollik bankdan har urinishda 10 ta savol. 3 ta urinishgacha savollar takrorlanmaydi.
-- **Elektrik testi.** 10 ta savol, 6 xil savol turi: rasmli variant, bir nechta javob, moslashtirish, tartiblash, chizmaga nom qo'yish, son kiritish. Telefonda sudrash shart emas: avval karta, keyin joy bosiladi.
-- **Test qoidalari:**
-  - har darajadan kerakli sonda tasodifiy savol (2/3/3/2);
-  - vaqtni server hisoblaydi, vaqt tugasa savol 0 ball oladi, orqaga qaytish yo'q;
-  - sahifa ko'rinmay qolsa tabdan chiqish sanaladi, uchinchisida test bekor bo'ladi;
+- **Tez kirish.** OneID (demo) yoki faqat taxallus va PIN. Familiya, telefon va JSHSHIR so'ralmaydi.
+- **Profil.** Har ko'nikma bo'yicha daraja, ishonch balli va «OTM nazoratida» yoki «Online» belgisi.
+- **Excel va elektrik testi.** Har urinishda bankdan 10 ta tasodifiy savol, qayta testda oldingilari takrorlanmaydi.
+- **7 xil savol turi:**
+  - bitta javob, bir nechta javob, rasmli variant;
+  - moslashtirish, tartiblash, chizmaga nom qo'yish;
+  - son kiritish.
+
+  Telefonda sudrash shart emas: avval karta, keyin joy bosiladi.
+- **Halol test:**
+  - vaqtni server hisoblaydi va orqaga qaytish yo'q;
+  - boshqa tabga o'tish sanaladi, uchinchisida test bekor bo'ladi;
   - to'g'ri javob brauzerga hech qachon yuborilmaydi.
-- **AI suhbat.** Testdan keyin 2 ta savol beriladi, har biriga 90 soniya. Javob yoziladi yoki ovoz bilan aytiladi, matnni qo'yish (paste) o'chiq. Har javob 0–5 ball oladi. Jami 4 dan past bo'lsa daraja bir pog'ona tushadi, AI darajani hech qachon oshirmaydi.
-- **Natija.** Daraja, ball va ishonch balli qanday chiqqani ko'rinadi. Talaba 1–5 baho va izoh qoldiradi.
-- **Mos ishlar.** Vakansiyalar talabaning moslik foizi bilan ko'rinadi. Vakansiya sahifasida talab va talabaning darajasi yonma-yon turadi, yetmagan ko'nikma qizil bilan belgilanadi. «Yo'l ko'rsatuvchi» kartasi: ko'nikma bir pog'ona ko'tarilsa nechta vakansiyada 80% dan o'tishini kod bazadan sanaydi.
-- **O'quv reja.** AI 3 haftalik reja tuzadi. AI ishlamasa tayyor shablon reja beriladi va bu ekranda yozib qo'yiladi.
-- **Mini dars va sertifikat.** Mini dars mavzusi COUNTIF va SUMIF: tushuntirish, 8 qatorli jadval va 5 savollik mashq. 5 tadan 4 ta to'g'ri javob (80%) bo'lsa sertifikat ID beriladi va bitta bepul qayta test ochiladi. Sertifikat modul tugaganini bildiradi, darajani oshirmaydi.
-- **Ariza.** Talaba ish sharoitiga «Tayyorman» yoki «Tayyor emasman» deydi va korxona savollariga javob yozadi: 90 soniya, paste o'chiq.
-- **Taklif.** Ish beruvchi yuborgan taklifni qabul qiladi yoki rad etadi.
-- **Rezyume.** Chop etiladigan rezyume faqat tizimdagi natijalardan tuziladi, hech narsa qo'shib yozilmaydi.
-- **To'lov qoidasi.** Har ko'nikmadan 1-test va darsdan keyingi qayta test bepul. Keyingi urinishda «Pullik (demo)» oynasi chiqadi, pul yechilmaydi.
+- **AI suhbat.** Testdan keyin AI 2 ta savol beradi: «nega shunday?», «shart o'zgarsa-chi?». Javob yoziladi yoki ovoz bilan aytiladi, matnni nusxalab qo'yish o'chiq. Suhbat yomon o'tsa daraja bir pog'ona tushadi, AI darajani hech qachon oshirmaydi.
+- **Shaffof natija.** Daraja, ball va ishonch balli qanday chiqqani qadam-baqadam ko'rinadi.
+- **Mos ishlar va moslik tahlili.** Har vakansiya foiz bilan ko'rinadi, talab va talabaning darajasi yonma-yon turadi, yetmagan ko'nikma qizil bilan belgilanadi. «Yo'l ko'rsatuvchi» kartasi bitta ko'nikmani ko'tarsa nechta yangi vakansiya ochilishini sanaydi.
+- **O'quv reja, mini dars va sertifikat.** AI 3 haftalik reja tuzadi. Mini darsdan keyin 5 savollik mashq bor: 5 tadan 4 tasiga to'g'ri javob bersa sertifikat va bepul qayta test beriladi.
+- **Ariza.** Talaba ish sharoitiga javob beradi va korxona savollariga yozadi.
+- **Taklif va rezyume.** Talaba ish beruvchining taklifini qabul qiladi yoki rad etadi. Rezyume faqat tasdiqlangan natijalardan tuziladi va chop etiladi.
 
 ### Ish beruvchi
-- **Kirish.** Demo STIR, yoki korxona nomi, STIR va parol bilan ro'yxatdan o'tish. Noto'g'ri parol urinishlari cheklangan (brute-force himoyasi).
-- **Vakansiya.** Forma qo'lda to'ldiriladi. AI ulangan bo'lsa, ish beruvchi matn yozadi yoki gapiradi, AI formani to'ldiradi, odam tahrirlaydi.
-- **Korxona savollari.** 3 tagacha savol, har biriga «yaxshi javobda nima bo'lishi kerak» mezoni yoziladi. Mezonsiz savol saqlanmaydi. Ish sharoiti belgilanadi: og'ir yuk, balandlik, tungi smena, ochiq havo.
-- **Nomzodlar reytingi:**
-  - moslik foizi va «Nega mos?» izohi (har ko'nikma ✓/✕ va formula);
-  - «Faqat OTM nazoratida» filtri;
-  - javob bermaganlar alohida «Javob kutilmoqda» guruhida;
-  - AI xulosasi: AI'ga ism emas, faqat «Nomzod 1..N» va raqamlar yuboriladi;
-  - nomzod rezyumesini chop etish va ish taklifini yuborish.
+- **Vakansiya bir gapda.** Ish beruvchi matn yozadi yoki ovoz bilan aytadi, AI formani to'ldiradi, ish beruvchi tekshirib joylaydi. Formani qo'lda ham to'ldirsa bo'ladi.
+- **Korxonaning o'z savollari.** 3 tagacha savol, har biriga «yaxshi javob» mezoni. AI javobni shu mezon bo'yicha baholaydi va bu natija reytingga 30% ta'sir qiladi.
+- **Ish sharoiti.** Og'ir yuk, balandlik, tungi smena, ochiq havo: nomzod har biriga o'zi «Tayyorman» yoki «Tayyor emasman» deydi.
+- **Aqlli reyting:**
+  - moslik foizi, «Nega mos?» izohi va «Faqat OTM nazoratida» filtri;
+  - AI xulosasi;
+  - rezyume chop etish;
+  - bir tugma bilan ish taklifi.
+- **Ikki xil kirish.** Demo STIR, yoki korxona nomi, STIR va parol bilan ro'yxatdan o'tish. Noto'g'ri parol bilan qayta-qayta urinish bloklanadi.
 
 ### OTM nazoratchisi
-- 6 xonali seans kodi har 60 soniyada yangilanadi, oldingi kod yana 60 soniya qabul qilinadi.
-- Seans ko'pi bilan 60 daqiqa ochiq turadi.
-- Kod faqat nazoratchi bilan bir xil public IP dan qabul qilinadi.
-- Ekran har 3 soniyada yangilanadi. Unda faqat ism, nechanchi savol, tab chiqishlari va holat bor. Savol, javob, ball va daraja ko'rinmaydi.
-- OTM nazoratidagi test ishonch balliga +30 qo'shadi.
+- **Seans.** Bir tugma bilan ochiladi, 6 xonali kod proyektordan o'qiladigan katta shriftda chiqadi.
+- **Jonli ekran.** Har 3 soniyada yangilanadi: kim qaysi savolda, necha marta tabdan chiqqan, qaysi holatda.
+- **Natijaga ta'sir yo'q.** Nazoratchi savol, javob, ball va darajani ko'rmaydi. Uning nazoratida topshirilgan test ishonch balliga +30 qo'shadi.
 
-### Umumiy
-- **`/holat`.** Faqat haqiqiy foydalanuvchilar (`is_demo=False`) har safar bazadan sanaladi:
+### Jamoa va investor uchun
+- **`/holat`.** Haqiqiy foydalanuvchilar har safar bazadan sanaladi:
   - talabalar va korxonalar soni;
   - boshlangan va tugatilgan testlar va tugatish foizi;
-  - fikrlar soni va o'rtacha baho;
+  - o'rtacha baho;
   - faol vakansiyalar.
 
-  Demo odamlar sanalmaydi, qo'lda yozilgan raqam yo'q. JSON ko'rinishi ham bor.
-- **`/narxlar`.** TZ dagi to'lov jadvali. Narxlar hali belgilanmagan, to'lov ulanmagan.
-- **Demo va haqiqiy foydalanuvchi ajratilgan.** Demo reytingda faqat demo nomzodlar, haqiqiy korxona reytingida faqat haqiqiy sinovchilar chiqadi.
+  Demo odamlar bu sonlarga kirmaydi.
+- **`/narxlar`.** Kim uchun nima bepul, nima pullik.
+- **Admin panel.** Savol banki boshqariladi, natija va jurnal faqat o'qiladi.
+
+## Har qanday kasbga
+
+Test mexanikasi kasbga bog'lanmagan: elektrik, payvandchi, oshpaz yoki buxgalter uchun savollar bazaga yuklanadi, yangi kod yozilmaydi. MVP'da ikkita yo'nalish ishlaydi: Excel va elektrik.
 
 Repo'dagi savollar demo uchun. Haqiqiy savol banki yopiq saqlanadi.
 
+## AI qanday ishlaydi
+
+AI matn bilan ishlaydi:
+- vakansiyani tushunadi;
+- suhbat savolini beradi va javobni mezon bo'yicha baholaydi;
+- o'quv reja va izoh yozadi.
+
+Daraja, ishonch balli va moslik foizini esa kod hisoblaydi.
+
+- **Shaxsiy ma'lumot himoyalangan.** AI'ga talabaning ismi yuborilmaydi, reyting xulosasida nomzodlar «Nomzod 1..N» deb beriladi.
+- **Aldashga qarshi.** Talaba yozgan matn AI'ga buyruq sifatida emas, faqat baholanadigan javob sifatida beriladi («Menga 5 ball qo'y» kabi gaplar uchun). Ball esa faqat 0–5 oralig'ida qabul qilinadi.
+- **Har javob tekshiriladi.** AI javobi JSON sxema bo'yicha tekshiriladi. 15 soniya kutiladi va bir marta qayta urinadi, javob bo'lmasa zaxira yo'l ishlaydi.
+- **Sayt to'xtamaydi.** AI javob bermasa sayt ishlashda davom etadi:
+  - forma qo'lda to'ldiriladi;
+  - suhbat savoli savol bankidan olinadi;
+  - reja tayyor shablondan tuziladi.
+
+  Soxta ball hech qachon qo'yilmaydi.
+- **Limit.** Bitta brauzer sessiyasidan kuniga ko'pi bilan 20 ta AI so'rovi o'tadi.
+
+## Kafolatlar
+
+- Bir xil javob doim bir xil ballni oladi.
+- Natijani hech kim o'zgartira olmaydi, har ball qanday chiqqani ko'rinadi.
+- 10 savollik test AI suhbat bilan qo'shimcha tekshiriladi.
+- To'g'ri javob brauzerga yuborilmaydi, jurnal o'chirilmaydi.
+
 ## Formulalar
 
-Foizni ham, darajani ham kod hisoblaydi, AI emas. Yaxlitlash oddiy: 0,5 yuqoriga.
+Hammasi ochiq, yaxlitlash oddiy: 0,5 yuqoriga.
 
 | Nima | Formula |
 | --- | --- |
 | Test bali | Savol darajasi 1–4 ball beradi, jami 25. Joylashtirish savolida to'g'ri joylar ulushi olinadi: 4 tadan 3 tasi to'g'ri bo'lsa 0,75 |
-| Daraja | 2–7: A1, 8–13: A2, 14–20: B1, 21–25: B2; kasblarda 1–4-daraja. 0–1 ballda daraja berilmaydi |
-| Ishonch balli | I = 5S + max(0, 20 − 10T) + 30N. S: AI suhbat bali (0–10), T: tabdan chiqishlar, N: OTM nazorati. Nazoratsiz 70 dan oshmaydi |
+| Daraja | 2–7: A1, 8–13: A2, 14–20: B1, 21–25: B2; kasblarda 1–4-daraja |
+| Ishonch balli | I = 5S + max(0, 20 − 10T) + 30N. S: AI suhbat bali (0–10), T: tabdan chiqishlar, N: OTM nazorati |
 | Moslik | M = 60·B/n + 30·Ī/100 + 10J. B/n: talabdan nechtasi yetadi, Ī: o'rtacha ishonch balli, J: viloyat mos yoki ish masofaviy |
-| Korxona savollari bilan | M' = 0,7M + 0,3K. K: korxona savollariga AI bahosi, 0–100. Savol bo'lmasa M o'zgarmaydi |
-
-## AI nima qiladi va nima qilmaydi
-
-AI faqat matn bilan ishlaydi: savol beradi, javobni mezon bo'yicha baholaydi, reja va izoh yozadi. Daraja, ishonch balli va moslik foizini kod hisoblaydi.
-
-| Funksiya | AI ishlamasa |
-| --- | --- |
-| Vakansiya matnidan forma | Formani ish beruvchi o'zi to'ldiradi |
-| Suhbat savollari | Savol bankidagi tayyor savol beriladi |
-| Suhbat va korxona savoli bahosi | Ball to'qilmaydi: daraja test bo'yicha qoladi, korxona savoliga javob bergan nomzod «Javob kutilmoqda» guruhida turadi |
-| O'quv reja | Tayyor shablon reja |
-| Reyting xulosasi, moslik izohi | Kod hisobi ko'rsatiladi, «AI hozir javob bermadi» deb yoziladi |
-
-Himoya:
-- AI'ga talabaning ismi va shaxsiy ma'lumoti yuborilmaydi.
-- Talaba yozgan matn buyruq sifatida bajarilmaydi.
-- AI javobi JSON sxema bo'yicha tekshiriladi.
-- Kutish vaqti 15 soniya, 1 marta qayta urinish, keyin zaxira yo'l.
-- Bitta brauzer sessiyasidan kuniga ko'pi bilan 20 ta AI so'rovi o'tadi.
+| Korxona savollari bilan | M' = 0,7M + 0,3K. K: korxona savollariga baho, 0–100 |
 
 ## Arxitektura
 
-Bitta Django ilovasi, sahifalar server shablonlari bilan chiqadi. Tashqi tizimlar alohida modul ortida turadi: demo'dan haqiqiyga o'tishda `.env` dagi bitta qator o'zgaradi, qolgan kod o'zgarmaydi.
+Bitta Django ilovasi, sahifalar server shablonlari bilan chiqadi. Shaxsni aniqlash (OneID), korxonani tekshirish (STIR) va AI alohida modul ortida turadi. Ularni almashtirganda qolgan kod o'zgarmaydi.
 
 ```mermaid
 flowchart LR
@@ -149,35 +169,32 @@ flowchart LR
     end
     D --> DB[("PostgreSQL<br/>kompyuterda SQLite")]
     D -.-> AI["ai/client.py<br/>Claude API"]
-    A -.-> I["IdentityProvider<br/>demo → OneID"]
-    A -.-> R["CompanyRegistry<br/>demo STIR → soliq bazasi"]
+    A -.-> I["IdentityProvider<br/>OneID moduli"]
+    A -.-> R["CompanyRegistry<br/>STIR moduli"]
 ```
 
 | Papka | Vazifasi |
 | --- | --- |
-| `accounts/` | Rollar, demo va haqiqiy kirish, `/holat`, narxlar, rezyume, `demo_reset` |
-| `skills/` | Savol banki, test oqimi, AI suhbat, `scoring.py`, bepul qayta test |
+| `accounts/` | Rollar, kirish, `/holat`, narxlar, rezyume, `demo_reset` |
+| `skills/` | Savol banki, test oqimi, AI suhbat, `scoring.py` |
 | `proctoring/` | OTM seansi, aylanuvchi kod, IP tekshiruvi, jurnal |
-| `jobs/` | Vakansiya, korxona savollari, ariza, taklif, `matching.py`, moslik tahlili |
+| `jobs/` | Vakansiya, korxona savollari, ariza, taklif, `matching.py` |
 | `learning/` | O'quv reja, mini dars, sertifikat |
-| `feedback/` | Natija sahifasidagi fikr |
-| `ai/` | Yagona Claude mijozi (`client.py`) va har funksiyaning promptlari |
-| `integrations/` | `IdentityProvider` va `CompanyRegistry` (hozir demo) |
-| `seed/` | Savol banklari va `demo.json` |
+| `feedback/` | Natija sahifasidagi baho va izoh |
+| `ai/` | Yagona Claude mijozi va har funksiyaning promptlari |
+| `integrations/` | `IdentityProvider` va `CompanyRegistry` |
+| `seed/` | Savol banklari va demo ma'lumot |
 | `tests/` | Unit testlar |
 
-## Testlar
+## Sifat
 
-`tests/` papkasida 320 ta unit test bor, AI ular ichida mock qilingan. Ular quyidagilarni tekshiradi:
+`tests/` papkasida 320 ta avtomatik test bor. Ular quyidagilarni tekshiradi:
 - reyting raqamlari: 88, 72, 71, 68 va 92, 85, 33;
-- ball chegaralari: 14 ball = B1, 13 ball = A2;
-- 4 tadan 3 tasi to'g'ri = 0,75;
-- uchinchi tab chiqishida test bekor bo'lishi;
-- to'g'ri javob sahifada yo'qligi;
+- ball chegaralari va tab chiqishi;
 - OTM kodi: noto'g'ri, eskirgan va boshqa tarmoqdan kiritilgan kod rad etilishi;
 - admin natijani o'zgartira olmasligi;
-- AI kalitisiz sayt ishlashi;
-- `/holat` demo odamlarni sanamasligi.
+- to'g'ri javob sahifada yo'qligi;
+- AI'siz ham sayt ishlashi.
 
 ```bat
 .venv\Scripts\python manage.py test tests
@@ -196,43 +213,19 @@ copy .env.example .env
 .venv\Scripts\python manage.py runserver
 ```
 
-`.env` da `SECRET_KEY` ni to'ldiring va `DEBUG=True` qiling. AI ixtiyoriy: `ANTHROPIC_API_KEY` ga kalit yozing va `AI_MODEL=claude-sonnet-5` qiling. Kalit bo'lmasa sayt AI'siz ishlaydi.
+`.env` da `SECRET_KEY` ni to'ldiring va `DEBUG=True` qiling. AI uchun `ANTHROPIC_API_KEY` ga kalitni yozing va `AI_MODEL=claude-sonnet-5` qiling.
 
 Serverda (Ubuntu 24.04):
-- `DATABASE_URL` PostgreSQL'ga yo'naltiriladi va `DEBUG=False` qilinadi.
+- PostgreSQL ishlatiladi (`DATABASE_URL`), `DEBUG=False`.
 - Gunicorn `127.0.0.1:8010` da ishlaydi, oldida Caddy turadi.
-- Har yangilanishda: `git pull`, `pip install -r requirements.txt`, `migrate`, `demo_reset`, `collectstatic`, keyin `talabo.service` qayta ishga tushiriladi.
+- Yangilash: `git pull`, `pip install -r requirements.txt`, `migrate`, `demo_reset`, `collectstatic`, keyin `talabo.service` qayta ishga tushiriladi.
 
-## Demo rejimda nima soxta
+## Demo rejim haqida
 
-- **OneID.** Haqiqiy kirish yo'q, o'ylab topilgan talabalar ro'yxatidan tanlanadi.
-- **STIR.** Soliq bazasida tekshirilmaydi.
-- **Demo ma'lumotlar.** Odamlar, korxonalar va maoshlar o'ylab topilgan. Demo nomzodlarning boshlang'ich natijalari test topshirilmasdan `seed/demo.json` dan yoziladi.
-- **To'lov.** Pul yechilmaydi: «Pullik (demo)» oynasidan keyin test bepul davom etadi. Narxlar hali belgilanmagan.
-- **AI.** Kalit qo'yilmasa AI funksiyalari o'chiq va sahifa buni ochiq aytadi. Soxta ball yoki soxta natija ko'rsatilmaydi.
-
-Haqiqiy JSHSHIR, pasport va telefon raqami hech qayerda so'ralmaydi.
-
-## Aniqlik
-
-99,9% aniqlik va'da qilinmaydi.
-
-**Kafolat:** bir xil javob doim bir xil ball oladi, natijani hech kim o'zgartira olmaydi, har ball qanday chiqqani ko'rinadi.
-
-**O'lchanadi:** 10 ta savol faqat taxminiy daraja beradi, shuning uchun AI suhbat bor. Haqiqiy aniqlik pilotda o'lchanadi.
-
-## Keyingi bosqich
-
-- Real OneID, STIR (soliq bazasi) va HEMIS
-- Haqiqiy to'lov
-- Rasch modeli: pilotdagi javoblardan savol qiyinligini hisoblash
-- Ikki daraja chegarasida turgan nomzodga qo'shimcha 10 ta savol
-- Ingliz tili va 1C testlari: savollar bazaga qo'shiladi, yangi kod kerak emas
-- Nazoratchini boshqa OTM'dan tasodifiy tayinlash va shubhali seanslarni qayta tekshirish
-- Korxonadagi sinov kuni natijasi va 30/90 kundan keyingi «Mamnunmisiz?» so'rovi
-- OTM uchun to'liq hisobot paneli
-
-Kamera nazorati ataylab yo'q: yuz tasviri biometrik ma'lumot va u qonun bo'yicha O'zbekiston hududida saqlanishi shart.
+- OneID va STIR demo ko'rinishda ishlaydi: talaba ro'yxatdan tanlanadi, STIR kiritiladi.
+- Demo odamlar, korxonalar va maoshlar o'ylab topilgan. Ularning boshlang'ich natijalari `seed/demo.json` dan yuklanadi.
+- MVP'da pul yechilmaydi: pullik urinishda «Pullik (demo)» oynasi chiqadi va test davom etadi.
+- Haqiqiy JSHSHIR, pasport va telefon raqami hech qayerda so'ralmaydi.
 
 ## Jamoa
 

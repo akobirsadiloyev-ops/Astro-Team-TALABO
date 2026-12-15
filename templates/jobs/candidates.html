@@ -52,6 +52,7 @@
                   <div class="min-w-0">
                     <p class="font-semibold truncate {% if forloop.first %}text-lg{% endif %}">{{ m.student.full_name }}</p>
                     <p class="text-xs text-navy/55">{{ m.student.region|default:"Viloyat ko'rsatilmagan" }}</p>
+                    <a href="{% url 'accounts:candidate_resume' vacancy.pk m.student.pk %}" class="text-xs font-semibold text-teal hover:underline">Rezyume</a>
                   </div>
                 </div>
                 {% if m.all_proctored %}<span class="mt-2 inline-flex items-center gap-1 rounded-full bg-ok text-white text-xs font-bold px-2.5 py-1 shadow-sm">✓ OTM nazoratida</span>{% endif %}

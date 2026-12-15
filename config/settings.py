@@ -117,9 +117,9 @@ SESSION_COOKIE_AGE = 60 * 60 * 24 * 7
 IDENTITY_PROVIDER = os.getenv("IDENTITY_PROVIDER", "integrations.identity.DemoIdentityProvider")
 COMPANY_REGISTRY = os.getenv("COMPANY_REGISTRY", "integrations.company.DemoCompanyRegistry")
 
-# AI (3-bosqich)
+# AI: kalit faqat .env da. Bo'sh bo'lsa sayt AI'siz, zaxira yo'lda ishlaydi.
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
-AI_MODEL = os.getenv("AI_MODEL", "claude-sonnet-5-5")
+AI_MODEL = os.getenv("AI_MODEL", "claude-sonnet-5")
 
 CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "")
 CONTACT_TELEGRAM = os.getenv("CONTACT_TELEGRAM", "")

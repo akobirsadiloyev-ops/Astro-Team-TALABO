@@ -58,7 +58,8 @@ def start_attempt(student, skill, session=None, rng=random):
     AttemptQuestion.objects.bulk_create(
         [AttemptQuestion(attempt=attempt, question=q, order=i) for i, q in enumerate(questions, start=1)]
     )
-    AuditLog.record(actor(student), "test boshlandi", f"{skill.code} · urinish #{attempt.pk}")
+    where = f" · OTM seansi #{session.pk}" if session else " · online"
+    AuditLog.record(actor(student), "test boshlandi", f"{skill.code} · urinish #{attempt.pk}{where}")
     return attempt
 
 

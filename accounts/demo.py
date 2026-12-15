@@ -5,12 +5,13 @@ Jurnal (AuditLog) o'chirilmaydi.
 """
 
 from django.db import transaction
+from django.utils import timezone
 
 from feedback.models import Feedback
 from integrations.demo import demo_data
 from jobs.models import Application, Vacancy, VacancyRequirement
 from learning.models import LearningPlan
-from proctoring.models import AuditLog
+from proctoring.models import AuditLog, ProctorSession
 from skills.models import Skill, SkillResult, TestAttempt
 from skills.seed import load_questions, parse_level
 
@@ -83,6 +84,13 @@ def reset_demo():
                 for code, level in row["requirements"].items()
             ]
         )
+
+    # Demo nazoratchilarning ochiq seanslari yopiladi: keyingi hakam toza ekran ko'radi. Jurnal qoladi.
+    demo_proctors = [row["external_id"] for row in data["proctors"]]
+    for session in ProctorSession.objects.filter(proctor__external_id__in=demo_proctors, closed_at__isnull=True):
+        session.closed_at = timezone.now()
+        session.save(update_fields=["closed_at"])
+        AuditLog.record("tizim", "seans yopildi (demo qayta tiklandi)", f"seans #{session.pk}")
 
     AuditLog.record("tizim", "demo qayta tiklandi")
     return warnings

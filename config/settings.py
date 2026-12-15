@@ -107,6 +107,8 @@ SEED_DIR = BASE_DIR / "seed"
 
 # Caddy ortida: HTTPS ni Caddy beradi.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+# X-Forwarded-For faqat shu manzillardan kelsa haqiqiy IP sifatida o'qiladi (OTM seansi uchun).
+TRUSTED_PROXIES = env_list("TRUSTED_PROXIES", "127.0.0.1,::1")
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 7

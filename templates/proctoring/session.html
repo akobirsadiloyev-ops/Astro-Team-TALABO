@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 
 {% block title %}OTM seansi · TALABO{% endblock %}
-{% block bar_width %}max-w-4xl{% endblock %}
-{% block main_width %}max-w-4xl{% endblock %}
+{% block bar_width %}max-w-5xl{% endblock %}
+{% block main_width %}max-w-5xl{% endblock %}
 
 {% block header_right %}
   {% include "accounts/_role_bar.html" with role_label="Nazoratchi" role_name=proctor.full_name logout_url="accounts:proctor_logout" %}
@@ -12,28 +12,64 @@
 <p class="text-sm text-navy/60">{{ proctor.university }}</p>
 <h1 class="mt-1">OTM nazorat seansi</h1>
 
-<div class="mt-5 grid gap-4 md:grid-cols-5">
-  <section class="md:col-span-3 rounded-card bg-white border border-navy/10 p-5">
+<div class="mt-5 grid gap-4 lg:grid-cols-3">
+  <section class="lg:col-span-2">
     {% if current_session %}
-      <p class="text-sm text-navy/60">Ochiq seans · {{ current_session.room }}</p>
+      <div id="live" data-url="{% url 'proctoring:session_live' %}">
+        {% include "proctoring/_live.html" %}
+      </div>
+      <form method="post" class="mt-4">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="close">
+        <button type="submit" class="btn btn-ghost w-full sm:w-auto">Seansni yopish</button>
+      </form>
     {% else %}
-      <p class="font-semibold">Ochiq seans yo'q</p>
-      <p class="mt-1 text-sm text-navy/65">Seans ochilganda 6 xonali kod chiqadi va har 60 soniyada yangilanadi. Seans ko'pi bilan 60 daqiqa ochiq turadi.</p>
+      <form method="post" class="rounded-card bg-white border border-navy/10 p-5">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="open">
+        <p class="font-semibold">Ochiq seans yo'q</p>
+        <p class="mt-1 text-sm text-navy/65">Seans ochilganda 6 xonali kod chiqadi va har 60 soniyada yangilanadi. Seans ko'pi bilan 60 daqiqa ochiq turadi.</p>
+        <label for="room" class="block text-sm font-semibold mt-4 mb-1">Xona</label>
+        <input id="room" name="room" required maxlength="80" placeholder="Masalan: 2-bino, 214-kompyuter xonasi"
+               class="w-full rounded-xl border border-navy/20 bg-page px-4 h-12 focus:outline-none focus:ring-2 focus:ring-teal">
+        <button type="submit" class="btn btn-primary w-full sm:w-auto mt-4">Seans ochish</button>
+      </form>
     {% endif %}
-    <div class="mt-4 rounded-xl bg-page h-24 flex items-center justify-center font-mono text-3xl tracking-[0.4em] text-navy/25" aria-hidden="true">— — —</div>
-    <button type="button" class="btn btn-primary w-full sm:w-auto mt-5" disabled>Seans ochish</button>
-    <p class="mt-2 text-xs text-navy/50">Seans tez kunda ochiladi.</p>
   </section>
 
-  <aside class="md:col-span-2 self-start rounded-card bg-white border border-navy/10 p-5">
+  <aside class="self-start rounded-card bg-white border border-navy/10 p-5">
     <h2 class="font-semibold">Nazoratchi nimani ko'radi</h2>
     <ul class="mt-3 space-y-2 text-sm">
       <li class="flex gap-2"><span class="text-ok font-bold">✓</span> Seans kodi va kim qaysi savolda</li>
       <li class="flex gap-2"><span class="text-ok font-bold">✓</span> Tabdan chiqishlar soni</li>
-      <li class="flex gap-2"><span class="text-coral font-bold">✕</span> Savol, javob va ball</li>
+      <li class="flex gap-2"><span class="text-coral font-bold">✕</span> Savol, javob, ball va daraja</li>
       <li class="flex gap-2"><span class="text-coral font-bold">✕</span> Natijani o'zgartirish</li>
     </ul>
-    <p class="mt-4 text-xs text-navy/55">Talaba va nazoratchi bitta tarmoqda bo'lishi shart. Har amal jurnalga yoziladi.</p>
+    <p class="mt-4 text-xs text-navy/55">Kod faqat nazoratchi bilan bir xil tarmoqdan (bir xil public IP) qabul qilinadi. Har amal jurnalga yoziladi.</p>
   </aside>
 </div>
+{% endblock %}
+
+{% block scripts %}
+{% if current_session %}
+<script>
+(function () {
+  var box = document.getElementById("live");
+  function tick() {
+    var el = document.getElementById("code-left");
+    if (!el) return;
+    var left = Math.max(0, parseInt(el.textContent, 10) - 1);
+    el.textContent = left;
+  }
+  function refresh() {
+    fetch(box.dataset.url, { credentials: "same-origin" })
+      .then(function (r) { return r.text(); })
+      .then(function (html) { box.innerHTML = html; })
+      .catch(function () {});
+  }
+  setInterval(tick, 1000);
+  setInterval(refresh, 3000);
+})();
+</script>
+{% endif %}
 {% endblock %}

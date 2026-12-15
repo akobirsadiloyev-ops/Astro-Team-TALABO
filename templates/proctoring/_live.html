@@ -1,0 +1,43 @@
+<div class="rounded-card bg-navy text-white p-5">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="text-sm text-white/70">Seans kodi · {{ current_session.room }}</p>
+      <p class="mt-1 font-mono text-5xl font-extrabold tracking-[0.25em] tabular-nums" aria-live="polite">{{ code }}</p>
+    </div>
+    <div class="text-right text-sm text-white/75">
+      <p>Yangi kod: <span id="code-left" class="font-semibold text-white tabular-nums">{{ seconds_left }}</span> soniyadan keyin</p>
+      <p>Seans {{ expires_at|date:"H:i" }} gacha ochiq</p>
+    </div>
+  </div>
+  <p class="mt-3 text-xs text-white/60">Talaba bu kodni test boshida kiritadi. Oldingi kod yana 60 soniya qabul qilinadi.</p>
+</div>
+
+<div class="mt-4 rounded-card bg-white border border-navy/10">
+  <div class="flex items-center justify-between px-5 pt-4">
+    <h2 class="font-semibold">Xonadagi talabalar</h2>
+    <span class="text-xs text-navy/50">Har 3 soniyada yangilanadi</span>
+  </div>
+  {% if rows %}
+    <ul class="mt-2 divide-y divide-navy/10">
+      {% for r in rows %}
+        <li class="px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-semibold truncate">{{ r.name }}</p>
+            <p class="text-xs text-navy/55">{{ r.skill }} testi</p>
+          </div>
+          <div class="flex items-center gap-2 text-sm">
+            {% if r.question %}<span class="rounded-full bg-page px-2.5 py-1 font-semibold tabular-nums">{{ r.question }}/{{ r.total }}-savol</span>{% endif %}
+            <span class="rounded-full px-2.5 py-1 font-semibold {% if r.tab_exits %}bg-coral/10{% else %}bg-page{% endif %}">
+              {% if r.tab_exits %}<span class="text-coral">!</span> {% endif %}Tab: {{ r.tab_exits }}/{{ max_tab_exits }}
+            </span>
+            <span class="rounded-full px-2.5 py-1 font-semibold {% if r.status == 'finished' %}bg-ok/10{% elif r.status == 'cancelled' %}bg-coral/10{% else %}bg-amber/20{% endif %}">
+              {% if r.status == 'finished' %}<span class="text-ok">✓</span> {% elif r.status == 'cancelled' %}<span class="text-coral">✕</span> {% endif %}{{ r.status_label }}
+            </span>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="px-5 py-6 text-sm text-navy/60">Hali hech kim kod kiritmadi.</p>
+  {% endif %}
+</div>

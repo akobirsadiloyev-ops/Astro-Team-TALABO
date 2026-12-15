@@ -5,6 +5,8 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from accounts.session import role_required
+from proctoring import services as proctoring
+from proctoring.models import AuditLog
 
 from . import scoring, services
 from .models import Skill, TestAttempt
@@ -23,8 +25,17 @@ def test(request, student, skill_code):
     if request.method == "POST":
         action = request.POST.get("action")
         if action == "start" and attempt is None:
+            session = None
+            code = request.POST.get("session_code", "").strip()
+            if code:
+                try:
+                    session = proctoring.verify_code(code, proctoring.client_ip(request))
+                except proctoring.CodeRejected as exc:
+                    AuditLog.record(services.actor(student), "seans kodi rad etildi", exc.message)
+                    messages.error(request, exc.message)
+                    return redirect("skills:test", skill_code=skill.code)
             try:
-                services.start_attempt(student, skill)
+                services.start_attempt(student, skill, session=session)
             except services.BankIncomplete:
                 messages.error(request, f"{skill.name} savol banki hali to'liq emas.")
             return redirect("skills:test", skill_code=skill.code)

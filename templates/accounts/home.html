@@ -1,49 +1,74 @@
 {% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/home.css' %}">{% endblock %}
 
 {% block bar_width %}max-w-6xl{% endblock %}
 {% block main_width %}max-w-6xl{% endblock %}
 
 {% block hero %}
-<section class="hero">
-  <div class="max-w-6xl mx-auto px-4 pt-10 pb-12 sm:pt-16 sm:pb-16 grid gap-10 lg:grid-cols-[1.15fr_1fr] items-center">
-    <div>
-      <span class="glass inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs sm:text-sm font-semibold text-white/90">
-        <span class="w-2 h-2 rounded-full bg-amber" aria-hidden="true"></span> OTM nazoratidagi ko'nikma testi
+<section class="h-hero">
+  <div class="h-hero__glow" aria-hidden="true"></div>
+  <div class="h-hero__grid" aria-hidden="true"></div>
+  <div class="h-hero__inner max-w-6xl mx-auto px-4 pt-10 pb-14 sm:pt-16 sm:pb-20 grid gap-10 lg:gap-12 lg:grid-cols-[1.1fr_1fr] items-center">
+    <div class="min-w-0">
+      <span class="h-pill anim-fade-up">
+        <span class="h-pill__dot" aria-hidden="true"></span> OTM nazoratidagi ko'nikma testi
       </span>
-      <h1 class="mt-5 !text-4xl sm:!text-6xl !font-extrabold !leading-[1.05] tracking-tight">
-        Bilimni odam emas, <span class="text-ok">tizim</span> tasdiqlaydi
-      </h1>
-      <p class="mt-5 text-lg sm:text-xl text-white/80 max-w-xl">Test OTM nazoratida o'tadi, natijaga hech kim tegolmaydi</p>
-      <ul class="mt-7 flex flex-wrap gap-2 text-sm">
-        <li class="glass rounded-full px-3 py-1.5"><span class="text-ok font-bold">✓</span> Darajani kod hisoblaydi</li>
-        <li class="glass rounded-full px-3 py-1.5"><span class="text-ok font-bold">✓</span> OTM nazorati: ishonch +30</li>
-        <li class="glass rounded-full px-3 py-1.5"><span class="text-ok font-bold">✓</span> To'g'ri javob brauzerga ketmaydi</li>
-      </ul>
+      <h1 class="h-title anim-fade-up anim-delay-1">Bilimni odam emas, <span class="h-title__accent">tizim</span> tasdiqlaydi</h1>
+      <p class="h-sub anim-fade-up anim-delay-2">Test OTM nazoratida o'tadi, natijaga hech kim tegolmaydi</p>
+      <div class="mt-8 flex flex-col sm:flex-row sm:items-center gap-4 anim-fade-up anim-delay-3">
+        <a href="{% url 'accounts:student_login' %}" class="btn btn-primary h-cta">Demo'ni ko'rish <span aria-hidden="true">→</span></a>
+        <span class="text-sm text-white/65">Ro'yxatdan o'tish shart emas · 2 daqiqa</span>
+      </div>
     </div>
 
-    <figure class="glass rounded-[20px] p-4 sm:p-5 max-w-md w-full lg:justify-self-end" aria-label="Demo ssenariy namunasi">
-      <figcaption class="text-xs font-semibold uppercase tracking-wider text-white/60">Demo ssenariy</figcaption>
-      <div class="mt-3 rounded-2xl bg-white text-navy p-4">
-        <div class="flex items-center gap-3">
-          <span class="w-11 h-11 rounded-full bg-teal text-white font-bold flex items-center justify-center" aria-hidden="true">D</span>
-          <div class="min-w-0">
-            <p class="font-semibold">Dilnoza Rahimova</p>
-            <p class="text-xs text-navy/55">Excel testi · OTM seansi</p>
-          </div>
-          <span class="ml-auto rounded-xl bg-ok text-navy font-extrabold text-xl px-3 py-1">B1</span>
+    <figure class="h-demo min-w-0 w-full max-w-md lg:justify-self-end" aria-label="Demo ssenariy: OTM seansi va reyting">
+      <figcaption class="h-demo__label"><span class="h-live" aria-hidden="true"></span> Demo ssenariy</figcaption>
+
+      <div class="h-card h-session">
+        <div class="flex items-center justify-between gap-3">
+          <p class="text-xs font-semibold uppercase tracking-wider text-navy/55">OTM seans kodi</p>
+          <span class="h-chip">214-xona</span>
         </div>
-        <div class="mt-4 flex justify-between text-xs text-navy/60"><span>Ishonch balli</span><span class="font-semibold text-navy">90/100</span></div>
-        <div class="mt-1 h-2 rounded-full bg-page overflow-hidden" aria-hidden="true"><div class="h-full w-[90%] rounded-full bg-ok"></div></div>
-        <span class="mt-3 inline-flex items-center gap-1 rounded-full bg-ok/10 text-xs font-semibold px-2.5 py-1"><span class="text-ok">✓</span> OTM nazoratida</span>
+        <p class="h-code" aria-label="Seans kodi 482 913">482&nbsp;913</p>
+        <div class="h-timer" aria-hidden="true"><span class="h-timer__bar"></span></div>
+        <p class="mt-1.5 text-xs text-navy/55">Kod har 60 soniyada yangilanadi</p>
       </div>
-      <div class="mt-3 rounded-2xl bg-white/95 text-navy p-4">
-        <p class="text-xs font-semibold text-navy/55">«Ofis menejeri» reytingi</p>
-        <div class="mt-2 flex items-center gap-3">
-          <span class="text-2xl font-extrabold text-navy/35 line-through decoration-2">72%</span>
-          <span class="text-navy/40" aria-hidden="true">→</span>
-          <span class="text-3xl font-extrabold text-ok">95%</span>
-          <span class="ml-auto rounded-full bg-teal text-white text-xs font-bold px-2.5 py-1">1-o'rin</span>
+
+      <div class="h-card h-rank" id="h-rank">
+        <div class="flex items-center justify-between gap-3">
+          <p class="font-bold">Ofis menejeri</p>
+          <span class="text-xs text-navy/55">Reyting</span>
         </div>
+        <ol class="h-rank__list" aria-label="Nomzodlar reytingi">
+          <li class="h-row" data-name="madina" style="--pos:0">
+            <span class="h-row__n">1</span>
+            <span class="h-row__av" style="--c:#F5A623" aria-hidden="true">M</span>
+            <span class="h-row__name">Madina Sobirova</span>
+            <span class="h-row__pct">88%</span>
+          </li>
+          <li class="h-row h-row--hero" data-name="dilnoza" style="--pos:1">
+            <span class="h-row__n">2</span>
+            <span class="h-row__av" style="--c:#1F7A73" aria-hidden="true">D</span>
+            <span class="h-row__name">Dilnoza Rahimova
+              <span class="h-badge"><span aria-hidden="true">✓</span> OTM nazoratida</span>
+            </span>
+            <span class="h-row__pct" data-from="72" data-to="91">72%</span>
+          </li>
+          <li class="h-row" style="--pos:2">
+            <span class="h-row__n">3</span>
+            <span class="h-row__av" style="--c:#12364A" aria-hidden="true">S</span>
+            <span class="h-row__name">Sardor To'rayev</span>
+            <span class="h-row__pct">71%</span>
+          </li>
+          <li class="h-row" style="--pos:3">
+            <span class="h-row__n">4</span>
+            <span class="h-row__av" style="--c:#FF6B5B" aria-hidden="true">J</span>
+            <span class="h-row__name">Javohir Karimov</span>
+            <span class="h-row__pct">68%</span>
+          </li>
+        </ol>
       </div>
     </figure>
   </div>
@@ -51,39 +76,63 @@
 {% endblock %}
 
 {% block content %}
-<div class="mt-4 grid gap-4 sm:grid-cols-3">
-  {% include "accounts/_role_card.html" with title="Talaba" device="Telefon" text="Test topshiring, darajangizni oling va sizga mos ishlarni ko'ring." person=current_student login_url="accounts:student_login" home_url="accounts:student_profile" icon="student" accent="#1F7A73" %}
-  {% include "accounts/_role_card.html" with title="Ish beruvchi" device="Kompyuter" text="Vakansiya joylang va nomzodlarni tekshirilgan natija bo'yicha saralang." person=current_employer login_url="accounts:employer_login" home_url="jobs:vacancy_new" icon="employer" accent="#F5A623" accent_ink="#B5770F" %}
-  {% include "accounts/_role_card.html" with title="OTM nazoratchisi" device="Kompyuter xonasi" text="Seans oching va test sharoitini kuzating. Savol, javob va ball sizga ko'rinmaydi." person=current_proctor login_url="accounts:proctor_login" home_url="proctoring:session" icon="proctor" accent="#2BB673" accent_ink="#1E8A55" %}
-</div>
+<section class="mt-4 sm:mt-6" aria-labelledby="cmp-title">
+  <h2 id="cmp-title" class="h-h2">Rezyume yozadi, TALABO isbotlaydi</h2>
+  <p class="h-lead">Ish beruvchi so'zga emas, tekshirilgan natijaga qaraydi.</p>
+  <div class="mt-6 grid gap-4 md:grid-cols-2">
+    <div class="h-cmp h-cmp--old">
+      <p class="h-cmp__tag">Oddiy rezyume</p>
+      <p class="h-cmp__quote">«Excel'ni yaxshi bilaman»</p>
+      <ul class="h-cmp__list">
+        <li><span class="h-x" aria-hidden="true">✕</span> O'zi yozgan, hech kim tekshirmagan</li>
+        <li><span class="h-x" aria-hidden="true">✕</span> Daraja noma'lum: «yaxshi» qanchalik yaxshi?</li>
+        <li><span class="h-x" aria-hidden="true">✕</span> Tasdiq tanish-bilish orqali</li>
+        <li><span class="h-x" aria-hidden="true">✕</span> Har kim xohlagancha o'zgartira oladi</li>
+      </ul>
+    </div>
+    <div class="h-cmp h-cmp--new">
+      <p class="h-cmp__tag">TALABO natijasi</p>
+      <p class="h-cmp__quote"><span class="h-level">B1</span> Excel</p>
+      <ul class="h-cmp__list">
+        <li><span class="h-v" aria-hidden="true">✓</span> Test OTM nazoratida topshirilgan</li>
+        <li><span class="h-v" aria-hidden="true">✓</span> Darajani kod hisoblaydi: B1</li>
+        <li><span class="h-v" aria-hidden="true">✓</span> Ishonch balli 90/100</li>
+        <li><span class="h-v" aria-hidden="true">✓</span> Natijani hech kim o'zgartira olmaydi</li>
+      </ul>
+    </div>
+  </div>
+</section>
 
-<p class="mt-4 text-sm text-navy/60 text-center">Uch rol bitta brauzerda alohida ishlaydi: bir oynada talaba, boshqasida nazoratchi bo'lib kirish mumkin.</p>
-
-<section class="mt-14">
-  <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Qanday ishlaydi</h2>
-  <p class="mt-1 text-navy/65">Natijaga odam tegmaydi: har qadamni tizim yozadi va jurnalga qo'shadi.</p>
-  <ol class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-    <li class="rounded-card bg-white border border-navy/10 p-5">
-      <span class="w-9 h-9 rounded-xl bg-navy text-white font-bold flex items-center justify-center">1</span>
-      <p class="mt-4 font-semibold">Nazoratchi seans ochadi</p>
-      <p class="mt-1 text-sm text-navy/65">6 xonali kod har 60 soniyada yangilanadi va faqat shu xona tarmog'idan qabul qilinadi.</p>
+<section class="mt-16" aria-labelledby="how-title">
+  <h2 id="how-title" class="h-h2">Qanday ishlaydi</h2>
+  <p class="h-lead">Har qadamni tizim yozadi, natijaga odam tegmaydi.</p>
+  <ol class="h-steps mt-6 grid gap-4 md:grid-cols-3">
+    <li class="h-step">
+      <span class="h-step__n" style="--c:var(--navy)">1</span>
+      <p class="h-step__t">OTM nazoratchisi seans ochadi</p>
+      <p class="h-step__d">6 xonali kod har 60 soniyada yangilanadi va faqat shu xonada ishlaydi.</p>
     </li>
-    <li class="rounded-card bg-white border border-navy/10 p-5">
-      <span class="w-9 h-9 rounded-xl bg-teal text-white font-bold flex items-center justify-center">2</span>
-      <p class="mt-4 font-semibold">Talaba test topshiradi</p>
-      <p class="mt-1 text-sm text-navy/65">10 ta tasodifiy savol, server timeri, tabdan chiqish nazorati. Orqaga qaytish yo'q.</p>
+    <li class="h-step">
+      <span class="h-step__n" style="--c:var(--teal)">2</span>
+      <p class="h-step__t">Talaba test topshiradi</p>
+      <p class="h-step__d">10 ta savol, server timeri, tabdan chiqish nazorati.</p>
     </li>
-    <li class="rounded-card bg-white border border-navy/10 p-5">
-      <span class="w-9 h-9 rounded-xl bg-ok text-navy font-bold flex items-center justify-center">3</span>
-      <p class="mt-4 font-semibold">Tizim hisoblaydi</p>
-      <p class="mt-1 text-sm text-navy/65">Daraja, ishonch balli va moslik foizi ochiq formula bilan chiqadi. Admin ham o'zgartira olmaydi.</p>
-    </li>
-    <li class="rounded-card bg-white border border-navy/10 p-5">
-      <span class="w-9 h-9 rounded-xl bg-amber text-navy font-bold flex items-center justify-center">4</span>
-      <p class="mt-4 font-semibold">Ish beruvchi ko'radi</p>
-      <p class="mt-1 text-sm text-navy/65">Reytingda «Nega mos?» izohi va yashil «OTM nazoratida» belgisi bilan.</p>
+    <li class="h-step">
+      <span class="h-step__n" style="--c:var(--ok)">3</span>
+      <p class="h-step__t">Tizim hisoblaydi, ish beruvchi ko'radi</p>
+      <p class="h-step__d">Daraja va ishonch balli avtomatik chiqadi, nomzod reytingda «OTM nazoratida» belgisi bilan turadi.</p>
     </li>
   </ol>
+</section>
+
+<section class="mt-16" aria-labelledby="roles-title">
+  <h2 id="roles-title" class="h-h2">Rolingizni tanlang</h2>
+  <p class="h-lead">Uch rol bitta brauzerda alohida ishlaydi: bir oynada talaba, boshqasida nazoratchi bo'lib kirish mumkin.</p>
+  <div class="mt-6 grid gap-4 md:grid-cols-3">
+    {% include "accounts/_role_card.html" with title="Talaba" device="Telefon" text="Test topshiring, darajangizni oling va sizga mos ishlarni ko'ring." person=current_student login_url="accounts:student_login" home_url="accounts:student_profile" icon="student" accent="#1F7A73" %}
+    {% include "accounts/_role_card.html" with title="Ish beruvchi" device="Kompyuter" text="Vakansiya joylang va nomzodlarni tekshirilgan natija bo'yicha saralang." person=current_employer login_url="accounts:employer_login" home_url="jobs:vacancy_new" icon="employer" accent="#F5A623" accent_ink="#B5770F" %}
+    {% include "accounts/_role_card.html" with title="OTM nazoratchisi" device="Kompyuter xonasi" text="Seans oching va test sharoitini kuzating. Savol, javob va ball sizga ko'rinmaydi." person=current_proctor login_url="accounts:proctor_login" home_url="proctoring:session" icon="proctor" accent="#2BB673" accent_ink="#1E8A55" %}
+  </div>
 </section>
 
 <div class="mt-10 rounded-card bg-white border border-navy/10 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
@@ -116,3 +165,5 @@
   </div>
 </footer>
 {% endblock %}
+
+{% block scripts %}<script src="{% static 'js/home.js' %}" defer></script>{% endblock %}

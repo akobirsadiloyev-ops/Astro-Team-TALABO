@@ -1,75 +1,128 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Profil · TALABO{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/student.css' %}">{% endblock %}
+
+{% block bar_width %}max-w-md lg:max-w-5xl{% endblock %}
+{% block main_width %}max-w-md lg:max-w-5xl{% endblock %}
 
 {% block header_right %}
   {% include "accounts/_role_bar.html" with role_label="Talaba" role_name=student.full_name logout_url="accounts:student_logout" %}
 {% endblock %}
 
 {% block content %}
-<section class="hero rounded-card p-5 flex items-center gap-4">
-  <span class="w-14 h-14 shrink-0 rounded-full bg-ok text-navy text-xl font-bold flex items-center justify-center ring-4 ring-white/15" aria-hidden="true">{{ student.full_name|slice:":1" }}</span>
-  <div class="min-w-0">
-    <h1 class="truncate">{{ student.full_name }}</h1>
-    <p class="text-sm text-white/70">{{ student.region|default:"Viloyat ko'rsatilmagan" }}{% if student.graduation_year %} · {{ student.graduation_year }}-yil bitirgan{% endif %}</p>
+<section class="hero rounded-card p-5 sm:p-6 flex flex-wrap items-center gap-5 anim-fade-up">
+  <div class="flex items-center gap-4 min-w-0 flex-[1_1_15rem]">
+    <span class="w-14 h-14 shrink-0 rounded-full bg-ok text-navy text-xl font-bold flex items-center justify-center ring-4 ring-white/15" aria-hidden="true">{{ student.full_name|slice:":1" }}</span>
+    <div class="min-w-0">
+      <h1 class="truncate">{{ student.full_name }}</h1>
+      <p class="text-sm text-white/70">{{ student.region|default:"Viloyat ko'rsatilmagan" }}{% if student.graduation_year %} · {{ student.graduation_year }}-yil bitirgan{% endif %}</p>
+      <p class="mt-2 text-xs text-white/60">{{ results|length }} ta ko'nikma tekshirilgan</p>
+    </div>
   </div>
+  {% if results %}
+    <div class="flex items-center gap-3">
+      <div class="st-ring" id="trust-ring" role="img" aria-label="Umumiy ishonch balli">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="st-ring-bg" cx="60" cy="60" r="52" fill="none" stroke-width="10"></circle>
+          <circle class="st-ring-fg" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-dasharray="326.73" stroke-dashoffset="326.73"></circle>
+        </svg>
+        <div class="st-ring-val"><span class="text-3xl font-extrabold" id="trust-avg">–</span><span class="text-[10px] text-white/60 mt-1">/100</span></div>
+      </div>
+      <p class="text-sm text-white/75 max-w-[9rem] leading-snug">Umumiy ishonch balli</p>
+    </div>
+  {% endif %}
 </section>
 
-<h2 class="mt-6 mb-3 text-sm font-semibold uppercase tracking-wider text-navy/60">Ko'nikmalarim</h2>
-
-{% if results %}
-  <ul class="space-y-3">
-    {% for r in results %}
-      <li class="rounded-card bg-white border border-navy/10 p-4">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <p class="font-semibold">{{ r.skill.name }}</p>
-            <div class="mt-1 flex flex-wrap gap-1.5">
-              {% if r.is_proctored %}
-                <span class="inline-flex items-center gap-1 rounded-full bg-ok/10 text-xs font-semibold px-2.5 py-1"><span class="text-ok">✓</span> OTM nazoratida</span>
+<div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
+  <section class="anim-fade-up anim-delay-1">
+    <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-navy/60">Ko'nikmalarim</h2>
+    {% if results %}
+      <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+        {% for r in results %}
+          <li class="st-card st-skill {% if r.is_proctored %}is-proctored{% endif %} p-4" data-trust="{{ r.trust }}">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="font-semibold">{{ r.skill.name }}</p>
+                <div class="mt-1.5 flex flex-wrap gap-1.5">
+                  {% if r.is_proctored %}
+                    <span class="inline-flex items-center gap-1 rounded-full bg-ok/10 text-xs font-semibold px-2.5 py-1"><span class="text-ok">✓</span> OTM nazoratida</span>
+                  {% else %}
+                    <span class="inline-flex items-center gap-1 rounded-full bg-page text-xs font-semibold text-navy/70 px-2.5 py-1">Online</span>
+                  {% endif %}
+                  {% if r.attempt and r.attempt.interview_score is None %}
+                    <span class="inline-flex items-center gap-1 rounded-full bg-navy/5 text-navy/55 text-xs font-semibold px-2.5 py-1">AI suhbat: keyingi bosqich</span>
+                  {% endif %}
+                </div>
+              </div>
+              {% if r.level %}
+                <span class="st-level {% if r.is_proctored %}is-proctored{% endif %}">{{ r.level_label }}</span>
               {% else %}
-                <span class="inline-flex items-center gap-1 rounded-full bg-page text-xs font-semibold text-navy/70 px-2.5 py-1">Online</span>
-              {% endif %}
-              {% if r.attempt and r.attempt.interview_score is None %}
-                <span class="inline-flex items-center gap-1 rounded-full bg-navy/5 text-navy/55 text-xs font-semibold px-2.5 py-1">AI suhbat: keyingi bosqich</span>
+                <span class="st-level is-none">✕ Daraja yo'q</span>
               {% endif %}
             </div>
-          </div>
-          <span class="text-2xl font-extrabold whitespace-nowrap">{% if r.level %}{{ r.level_label }}{% else %}<span class="text-base text-coral">✕ Daraja yo'q</span>{% endif %}</span>
-        </div>
-        <div class="mt-3">
-          <div class="flex justify-between text-xs text-navy/60"><span>Ishonch balli</span><span class="font-semibold text-navy">{{ r.trust }}/100</span></div>
-          <div class="mt-1 h-2 rounded-full bg-page overflow-hidden" role="progressbar" aria-label="Ishonch balli" aria-valuenow="{{ r.trust }}" aria-valuemin="0" aria-valuemax="100">
-            <div class="h-full rounded-full {% if r.is_proctored %}bg-ok{% else %}bg-teal{% endif %}" style="width: {{ r.trust }}%"></div>
-          </div>
-        </div>
-        {% if r.attempt %}
-          <a href="{% url 'skills:result' r.attempt_id %}" class="mt-3 inline-block text-sm font-semibold text-teal hover:underline">Natija qanday chiqqani →</a>
-        {% endif %}
-      </li>
-    {% endfor %}
-  </ul>
-{% else %}
-  <div class="rounded-card border border-dashed border-navy/20 bg-white/60 p-6 text-center">
-    <p class="font-semibold">Hali test topshirilmagan</p>
-    <p class="mt-1 text-sm text-navy/60">Darajani tizim hisoblaydi, hech bir odam o'zgartira olmaydi.</p>
-  </div>
-{% endif %}
+            <div class="mt-4">
+              <div class="flex justify-between text-xs text-navy/60"><span>Ishonch balli</span><span class="font-semibold text-navy">{{ r.trust }}/100</span></div>
+              <div class="st-meter mt-1.5 {% if r.is_proctored %}is-proctored{% endif %}" role="progressbar" aria-label="Ishonch balli" aria-valuenow="{{ r.trust }}" aria-valuemin="0" aria-valuemax="100">
+                <span style="width: {{ r.trust }}%"></span>
+              </div>
+            </div>
+            {% if r.attempt %}
+              <a href="{% url 'skills:result' r.attempt_id %}" class="mt-3 inline-flex items-center min-h-[44px] text-sm font-semibold text-teal hover:underline">Natija qanday chiqqani →</a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="rounded-card border border-dashed border-navy/20 bg-white/60 p-6 text-center">
+        <p class="font-semibold">Hali test topshirilmagan</p>
+        <p class="mt-1 text-sm text-navy/60">Darajani tizim hisoblaydi, hech bir odam o'zgartira olmaydi.</p>
+      </div>
+    {% endif %}
+  </section>
 
-<h2 class="mt-8 mb-3 text-sm font-semibold uppercase tracking-wider text-navy/60">Test topshirish</h2>
-<ul class="space-y-2">
-  {% for t in tests %}
-    <li>
-      {% if t.ready or t.in_progress %}
-        <a href="{% url 'skills:test' t.skill.code %}" class="flex items-center justify-between gap-3 rounded-card border px-4 min-h-[60px] py-3 transition {% if t.in_progress %}bg-amber border-amber{% else %}bg-white border-navy/10 hover:border-teal{% endif %}">
-          <span>
-            <span class="block font-semibold">{{ t.skill.name }}</span>
-            <span class="block text-sm {% if t.in_progress %}text-navy{% else %}text-navy/60{% endif %}">{% if t.in_progress %}Test davom etyapti{% else %}10 ta savol · {{ t.skill.get_scale_display }}{% endif %}</span>
-          </span>
-          <span class="font-semibold {% if t.in_progress %}text-navy{% else %}text-teal{% endif %} whitespace-nowrap">{% if t.in_progress %}Davom ettirish →{% else %}Boshlash →{% endif %}</span>
-        </a>
-      {% endif %}
-    </li>
-  {% endfor %}
-</ul>
+  <section class="anim-fade-up anim-delay-2">
+    <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-navy/60">Test topshirish</h2>
+    <ul class="space-y-2.5">
+      {% for t in tests %}
+        {% if t.ready or t.in_progress %}
+          <li>
+            <a href="{% url 'skills:test' t.skill.code %}" class="st-test {% if t.in_progress %}is-progress{% endif %}">
+              <span class="flex items-center gap-3 min-w-0">
+                <span class="st-test-icon" aria-hidden="true">{{ t.skill.name|slice:":1" }}</span>
+                <span class="min-w-0">
+                  <span class="block font-semibold">{{ t.skill.name }}</span>
+                  <span class="block text-sm {% if t.in_progress %}text-navy{% else %}text-navy/60{% endif %}">{% if t.in_progress %}Test davom etyapti{% else %}10 ta savol · {{ t.skill.get_scale_display }}{% endif %}</span>
+                </span>
+              </span>
+              <span class="st-go">{% if t.in_progress %}Davom ettirish →{% else %}Boshlash →{% endif %}</span>
+            </a>
+          </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var items = document.querySelectorAll("[data-trust]");
+  var ring = document.getElementById("trust-ring");
+  if (!items.length || !ring) return;
+  var sum = 0;
+  items.forEach(function (el) { sum += parseFloat(el.dataset.trust) || 0; });
+  var avg = Math.round(sum / items.length);
+  var fg = ring.querySelector(".st-ring-fg");
+  var len = 326.73;
+  document.getElementById("trust-avg").textContent = avg;
+  ring.setAttribute("aria-label", "Umumiy ishonch balli: " + avg + "/100");
+  requestAnimationFrame(function () {
+    fg.style.strokeDashoffset = String(len * (1 - Math.min(100, avg) / 100));
+  });
+})();
+</script>
 {% endblock %}

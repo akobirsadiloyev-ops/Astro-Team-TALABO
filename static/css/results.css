@@ -1,0 +1,49 @@
+/* Results pages: ranking (candidates) + test result */
+.pring { position: relative; display: inline-grid; place-items: center; flex-shrink: 0; }
+.pring svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+.ring__track { fill: none; stroke: rgba(14, 39, 56, .08); }
+.ring__bar {
+  fill: none; stroke-linecap: round;
+  stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p, 0));
+}
+.ring__val { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.ring--ok .ring__bar { stroke: var(--ok, #2BB673); }
+.ring--mid .ring__bar { stroke: var(--amber, #F5A623); }
+.ring--low .ring__bar { stroke: var(--coral, #FF6B5B); }
+.ring--teal .ring__bar { stroke: var(--teal, #1F7A73); }
+.ring--on-dark .ring__track { stroke: rgba(255, 255, 255, .14); }
+
+/* Candidate cards */
+.cand { transition: transform var(--dur-fast, .15s) var(--ease-out, ease-out), box-shadow var(--dur-fast, .15s) var(--ease-out, ease-out); }
+.cand:hover { transform: translateY(-2px); box-shadow: var(--shadow-md, 0 6px 20px rgba(14,39,56,.08)); }
+.cand--top {
+  position: relative;
+  background: linear-gradient(135deg, #ffffff 0%, #ffffff 55%, rgba(43, 182, 115, .08) 100%);
+  border: 2px solid var(--ok, #2BB673);
+  box-shadow: 0 0 0 4px rgba(43, 182, 115, .12), var(--shadow-lg, 0 18px 40px rgba(14,39,56,.12));
+}
+.cand--top:hover { box-shadow: 0 0 0 6px rgba(43, 182, 115, .16), var(--shadow-lg, 0 18px 40px rgba(14,39,56,.14)); }
+.cand__ribbon {
+  display: flex; align-items: center; gap: .5rem;
+  background: linear-gradient(90deg, var(--ok, #2BB673), var(--teal, #1F7A73));
+  color: #fff; font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  padding: .45rem 1rem;
+}
+.cand details[open] .cand__why { animation: fade-in var(--dur, .25s) var(--ease-out, ease-out); }
+.cand__rank { width: 2rem; height: 2rem; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: .875rem; }
+
+/* Result page */
+.lvl-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 96px; height: 96px; padding: 0 1rem; border-radius: 22px;
+  background: linear-gradient(135deg, var(--ok, #2BB673), #5fd39a);
+  color: var(--navy, #0E2738);
+  box-shadow: 0 0 0 6px rgba(43, 182, 115, .18), 0 12px 30px rgba(43, 182, 115, .35);
+  animation: pop .5s var(--ease-spring, cubic-bezier(.34,1.56,.64,1)) both;
+}
+.calc-row { display: grid; grid-template-columns: 1fr auto; gap: .75rem; align-items: center; padding: .6rem .75rem; border-radius: 12px; background: var(--page, #F4F7F8); }
+.calc-row__val { font-weight: 800; font-variant-numeric: tabular-nums; min-width: 2.5rem; text-align: right; }
+@media (prefers-reduced-motion: reduce) {
+  .cand, .cand:hover { transform: none; transition: none; }
+  .lvl-badge { animation: none; }
+}

@@ -5,7 +5,7 @@
 <label for="value" class="block text-sm text-navy/60 mb-2">Javobni son bilan yozing</label>
 <div class="flex items-center gap-3">
   <input id="value" name="value" inputmode="decimal" autocomplete="off" maxlength="32" autofocus
-         class="flex-1 min-w-0 rounded-xl border border-navy/20 bg-white px-4 h-14 text-2xl font-semibold focus:outline-none focus:ring-2 focus:ring-teal focus:border-teal">
-  {% if public.unit %}<span class="text-2xl font-semibold text-navy/70">{{ public.unit }}</span>{% endif %}
+         placeholder="0" class="st-number flex-1 min-w-0 rounded-xl border-2 border-navy/15 bg-page px-4 h-14 text-2xl font-bold tabular-nums focus:outline-none focus:bg-white focus:border-teal">
+  {% if public.unit %}<span class="st-unit text-xl font-semibold text-navy/70">{{ public.unit }}</span>{% endif %}
 </div>
 <p class="mt-2 text-xs text-navy/50">Kasr sonni vergul yoki nuqta bilan yozish mumkin.</p>

@@ -1,5 +1,7 @@
 {% extends "base.html" %}
-{% load talabo %}
+{% load talabo static %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/student.css' %}">{% endblock %}
 
 {% block title %}{{ skill.name }} testi · {{ item.order }}/{{ total }}{% endblock %}
 
@@ -11,14 +13,14 @@
 {% endblock %}
 
 {% block content %}
-<div class="sticky top-16 z-20 -mx-4 px-4 pt-2 pb-3 bg-page/95 backdrop-blur">
+<div class="st-panel sticky top-16 z-20 -mx-4 px-4 pt-2 pb-3 backdrop-blur border-b border-navy/5">
   <div class="flex items-center justify-between">
     <span class="text-sm font-semibold text-navy/70"><span class="text-3xl font-extrabold text-navy">{{ item.order }}</span>/{{ total }}-savol</span>
-    <span id="timer" class="font-mono text-4xl sm:text-5xl font-extrabold tabular-nums" role="timer" aria-live="off" data-remaining="{{ remaining }}" data-limit="{{ question.time_limit }}">{{ remaining|mmss }}</span>
+    <span id="timer" class="st-timer font-mono text-4xl sm:text-5xl font-extrabold tabular-nums" role="timer" aria-live="off" data-remaining="{{ remaining }}" data-limit="{{ question.time_limit }}">{{ remaining|mmss }}</span>
   </div>
-  <div class="mt-2 flex gap-1" aria-hidden="true">
+  <div class="st-steps mt-2.5" aria-hidden="true">
     {% for i in "x"|rjust:total|make_list %}
-      <span class="h-2 flex-1 rounded-full {% if forloop.counter < item.order %}bg-teal{% elif forloop.counter == item.order %}bg-amber{% else %}bg-navy/10{% endif %}"></span>
+      <span class="{% if forloop.counter < item.order %}is-done{% elif forloop.counter == item.order %}is-now{% endif %}"></span>
     {% endfor %}
   </div>
   <div class="mt-2 h-1.5 rounded-full bg-navy/10 overflow-hidden" aria-hidden="true">
@@ -36,10 +38,13 @@
   <input type="hidden" name="order" value="{{ item.order }}">
   <input type="hidden" name="timeout" id="timeout" value="0">
 
-  <h1 class="!text-xl sm:!text-2xl !leading-snug">{{ question.text }}</h1>
+  <div class="st-qcard mt-1 anim-fade-up">
+    <p class="text-xs font-semibold uppercase tracking-wider text-teal">{{ item.order }}-savol</p>
+    <h1 class="mt-1 !text-xl sm:!text-2xl !leading-snug">{{ question.text }}</h1>
 
-  <div class="mt-4">
-    {% include template_name %}
+    <div class="mt-4">
+      {% include template_name %}
+    </div>
   </div>
 
   <div class="sticky bottom-0 -mx-4 px-4 pt-4 pb-4 mt-4 bg-gradient-to-t from-page via-page to-page/0">
@@ -79,6 +84,7 @@
     bar.style.width = (100 * left / limit) + "%";
     var low = left <= 10;
     timer.classList.toggle("text-coral", low);
+    timer.classList.toggle("is-low", low);
     bar.classList.toggle("bg-coral", low);
     bar.classList.toggle("bg-teal", !low);
     if (left <= 0) { send(true); return; }

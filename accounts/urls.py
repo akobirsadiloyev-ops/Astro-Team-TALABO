@@ -1,0 +1,17 @@
+from django.urls import path
+
+from . import views
+
+app_name = "accounts"
+
+urlpatterns = [
+    path("", views.home, name="home"),
+    path("demo/qayta-boshlash/", views.demo_restart, name="demo_restart"),
+    path("t/kirish/", views.student_login, name="student_login"),
+    path("t/profil/", views.student_profile, name="student_profile"),
+    path("t/chiqish/", views.logout, {"role": "student"}, name="student_logout"),
+    path("b/kirish/", views.employer_login, name="employer_login"),
+    path("b/chiqish/", views.logout, {"role": "employer"}, name="employer_logout"),
+    path("otm/kirish/", views.proctor_login, name="proctor_login"),
+    path("otm/chiqish/", views.logout, {"role": "proctor"}, name="proctor_logout"),
+]

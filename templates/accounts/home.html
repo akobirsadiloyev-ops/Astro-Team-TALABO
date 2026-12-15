@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block bar_width %}max-w-4xl{% endblock %}
+{% block main_width %}max-w-4xl{% endblock %}
+
+{% block content %}
+<section class="pt-2 pb-6 sm:pt-6 sm:pb-10">
+  <p class="text-sm font-semibold text-teal">OTM nazoratidagi ko'nikma testi</p>
+  <h1 class="mt-2 sm:text-4xl sm:leading-tight max-w-2xl">Bilim tanish-bilish bilan emas, natija bilan isbotlanadi</h1>
+  <p class="mt-3 text-navy/75 max-w-2xl">Talaba testni OTM nazoratida topshiradi, darajani tizim hisoblaydi, ish beruvchi natijani reytingda ko'radi. Natijani hech bir odam o'zgartira olmaydi.</p>
+</section>
+
+<h2 class="text-sm font-semibold uppercase tracking-wider text-navy/60 mb-3">Rolni tanlang</h2>
+<div class="grid gap-3 sm:grid-cols-3 sm:gap-4">
+  {% include "accounts/_role_card.html" with title="Talaba" device="Telefon" text="Test topshiring, darajangizni oling va sizga mos ishlarni ko'ring." person=current_student login_url="accounts:student_login" home_url="accounts:student_profile" icon="student" %}
+  {% include "accounts/_role_card.html" with title="Ish beruvchi" device="Kompyuter" text="Vakansiya joylang va nomzodlarni tekshirilgan natija bo'yicha saralang." person=current_employer login_url="accounts:employer_login" home_url="jobs:vacancy_new" icon="employer" %}
+  {% include "accounts/_role_card.html" with title="OTM nazoratchisi" device="Kompyuter xonasi" text="Seans oching va test sharoitini kuzating. Savol, javob va ball sizga ko'rinmaydi." person=current_proctor login_url="accounts:proctor_login" home_url="proctoring:session" icon="proctor" %}
+</div>
+
+<p class="mt-4 text-sm text-navy/60">Uch rol bitta brauzerda alohida ishlaydi: bir oynada talaba, boshqasida nazoratchi bo'lib kirish mumkin.</p>
+
+<div class="mt-8 rounded-card bg-white border border-navy/10 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
+  <div>
+    <p class="font-semibold">Demo'ni qayta boshlash</p>
+    <p class="text-sm text-navy/65">Oldingi foydalanuvchi o'zgartirgan holatni tozalaydi. Haqiqiy foydalanuvchilar natijasiga tegmaydi.</p>
+  </div>
+  <form method="post" action="{% url 'accounts:demo_restart' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-ghost w-full sm:w-auto whitespace-nowrap">↻ Qayta boshlash</button>
+  </form>
+</div>
+{% endblock %}
+
+{% block footer %}
+<footer class="border-t border-navy/10 bg-white mt-10">
+  <div class="max-w-4xl mx-auto px-4 py-6 text-sm text-navy/70 flex flex-col sm:flex-row gap-3 sm:justify-between">
+    <div>
+      <p class="font-semibold text-navy">TALABO</p>
+      <p>Ishsizga ish, ish beruvchiga mos xodim.</p>
+    </div>
+    <div class="sm:text-right">
+      {% if contact_email %}<p>Pochta: <a class="underline" href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>{% endif %}
+      {% if contact_telegram %}<p>Telegram: <a class="underline" href="https://t.me/{{ contact_telegram|cut:'@' }}" rel="noopener">{{ contact_telegram }}</a></p>{% endif %}
+      <p>Demo'dagi barcha odam va korxona o'ylab topilgan.</p>
+    </div>
+  </div>
+</footer>
+{% endblock %}

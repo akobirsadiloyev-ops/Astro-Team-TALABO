@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}OTM nazoratchisi kirishi · TALABO{% endblock %}
+
+{% block content %}
+<a href="{% url 'accounts:home' %}" class="text-sm text-navy/60 hover:text-navy">← Bosh sahifa</a>
+<h1 class="mt-3">OTM nazoratchisi sifatida kirish</h1>
+
+<div class="mt-4 rounded-card bg-white border border-navy/10 p-4 flex items-start gap-3">
+  <span class="shrink-0 rounded-lg bg-navy text-white text-xs font-bold px-2 py-1">{{ provider.name }}</span>
+  <p class="text-sm text-navy/70">Nazoratchi seans ochadi va kim o'tirganini ko'radi. Savol, javob va ballni ko'rmaydi, natijani o'zgartira olmaydi.</p>
+</div>
+
+<form method="post" class="mt-5">
+  {% csrf_token %}
+  {% include "accounts/_person_picker.html" with legend="Demo nazoratchilar" autoselect=True %}
+  <button type="submit" class="btn btn-primary w-full mt-4">Kirish</button>
+</form>
+{% endblock %}

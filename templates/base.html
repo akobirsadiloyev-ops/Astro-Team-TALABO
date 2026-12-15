@@ -1,0 +1,64 @@
+{% load static %}<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}TALABO{% endblock %}</title>
+  <meta name="description" content="TALABO: bilim OTM nazoratida tekshiriladi, natijani tizim chiqaradi, ish beruvchi reytingda ko'radi.">
+  <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: "#0E2738",
+            teal: { DEFAULT: "#1F7A73", dark: "#17615B" },
+            ok: "#2BB673",
+            amber: "#F5A623",
+            coral: "#FF6B5B",
+            page: "#F4F7F8",
+          },
+          fontFamily: { sans: ["Inter", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"] },
+          borderRadius: { card: "16px" },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="bg-page text-navy font-sans antialiased min-h-screen flex flex-col">
+  {% if demo_mode %}
+    <div class="bg-navy text-white/80 text-xs text-center py-1 tracking-wide">Demo rejim</div>
+  {% endif %}
+
+  <header class="bg-white border-b border-navy/10">
+    <div class="{% block bar_width %}max-w-md{% endblock %} mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <a href="{% url 'accounts:home' %}" class="flex items-center gap-2 font-extrabold text-lg tracking-tight">
+        <span class="logo-mark" aria-hidden="true"></span>TALABO
+      </a>
+      {% block header_right %}{% endblock %}
+    </div>
+  </header>
+
+  <main class="flex-1 w-full {% block main_width %}max-w-md{% endblock %} mx-auto px-4 py-6">
+    {% if messages %}
+      <div class="space-y-2 mb-4">
+        {% for message in messages %}
+          <div class="rounded-card px-4 py-3 text-sm font-medium {% if message.tags == 'error' %}bg-coral/10 text-navy border border-coral/40{% else %}bg-ok/10 text-navy border border-ok/40{% endif %}" role="status">
+            {% if message.tags == 'error' %}<span class="text-coral font-bold">✕</span>{% else %}<span class="text-ok font-bold">✓</span>{% endif %}
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block footer %}{% endblock %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

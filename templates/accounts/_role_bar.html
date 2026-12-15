@@ -1,0 +1,7 @@
+<div class="flex items-center gap-3 min-w-0">
+  <span class="hidden sm:inline text-sm text-navy/60 truncate">{{ role_label }}: <span class="font-semibold text-navy">{{ role_name }}</span></span>
+  <form method="post" action="{% url logout_url %}">
+    {% csrf_token %}
+    <button type="submit" class="text-sm font-semibold text-teal hover:underline min-h-[44px] px-1">Chiqish</button>
+  </form>
+</div>

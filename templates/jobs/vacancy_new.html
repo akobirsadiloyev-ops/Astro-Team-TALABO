@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Yangi vakansiya · TALABO{% endblock %}
+{% block bar_width %}max-w-4xl{% endblock %}
+{% block main_width %}max-w-4xl{% endblock %}
+
+{% block header_right %}
+  {% include "accounts/_role_bar.html" with role_label="Ish beruvchi" role_name=employer.name logout_url="accounts:employer_logout" %}
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+  <div>
+    <p class="text-sm text-navy/60">{{ employer.name }} · STIR {{ employer.stir }}</p>
+    <h1 class="mt-1">Yangi vakansiya</h1>
+  </div>
+</div>
+
+<div class="mt-5 grid gap-4 md:grid-cols-5">
+  <section class="md:col-span-3 rounded-card bg-white border border-navy/10 p-5">
+    <h2 class="font-semibold">Vakansiya formasi</h2>
+    <p class="mt-1 text-sm text-navy/65">Lavozim, viloyat, maosh va kerakli ko'nikmalar darajasi shu yerda to'ldiriladi.</p>
+    <div class="mt-4 space-y-3" aria-hidden="true">
+      <div class="h-11 rounded-xl bg-page"></div>
+      <div class="grid grid-cols-2 gap-3"><div class="h-11 rounded-xl bg-page"></div><div class="h-11 rounded-xl bg-page"></div></div>
+      <div class="h-24 rounded-xl bg-page"></div>
+    </div>
+    <button type="button" class="btn btn-primary w-full sm:w-auto mt-5" disabled>E'lonni joylash</button>
+    <p class="mt-2 text-xs text-navy/50">Forma tez kunda ochiladi.</p>
+  </section>
+
+  <aside class="md:col-span-2 self-start rounded-card bg-navy text-white p-5">
+    <h2 class="font-semibold">Reyting qanday tuziladi</h2>
+    <ul class="mt-3 space-y-2 text-sm text-white/85">
+      <li class="flex gap-2"><span class="text-ok font-bold">✓</span> Darajani test va AI suhbat bo'yicha tizim hisoblaydi.</li>
+      <li class="flex gap-2"><span class="text-ok font-bold">✓</span> OTM nazoratida topshirilgan natijaning ishonch balli yuqori.</li>
+      <li class="flex gap-2"><span class="text-ok font-bold">✓</span> Moslik foizi ochiq formula bilan chiqadi, AI hisoblamaydi.</li>
+      <li class="flex gap-2"><span class="text-coral font-bold">✕</span> Jins, yosh va rasm hisobga kirmaydi.</li>
+    </ul>
+  </aside>
+</div>
+{% endblock %}

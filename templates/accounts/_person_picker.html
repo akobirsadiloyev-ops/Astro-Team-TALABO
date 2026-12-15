@@ -1,0 +1,18 @@
+<fieldset class="space-y-2">
+  <legend class="sr-only">{{ legend }}</legend>
+  {% for person in people %}
+    <div class="pick relative">
+      <input type="radio" name="person" id="p-{{ person.external_id }}" value="{{ person.external_id }}" {% if forloop.first and autoselect %}checked{% endif %} required>
+      <label for="p-{{ person.external_id }}" class="flex items-center gap-3 rounded-card border border-navy/10 bg-white/70 px-4 min-h-[60px] py-3">
+        <span class="w-10 h-10 shrink-0 rounded-full bg-page text-teal font-bold flex items-center justify-center" aria-hidden="true">{{ person.full_name|slice:":1" }}</span>
+        <span class="flex-1 min-w-0">
+          <span class="block font-semibold truncate">{{ person.full_name }}</span>
+          <span class="block text-sm text-navy/60 truncate">
+            {% if person.university %}{{ person.university }}{% else %}{{ person.region }}{% if person.graduation_year %} · {{ person.graduation_year }}-yil bitirgan{% endif %}{% endif %}
+          </span>
+        </span>
+        <span class="pick-check w-6 h-6 shrink-0 rounded-full border-2 border-navy/20 flex items-center justify-center text-sm font-bold" aria-hidden="true">✓</span>
+      </label>
+    </div>
+  {% endfor %}
+</fieldset>

@@ -1,0 +1,19 @@
+{
+  "_izoh": "Barcha odam va korxona o'ylab topilgan. Haqiqiy JSHSHIR, pasport va telefon yo'q.",
+  "students": [
+    {"external_id": "demo-madina", "full_name": "Madina Sobirova", "region": "Buxoro viloyati", "graduation_year": 2025},
+    {"external_id": "demo-dilnoza", "full_name": "Dilnoza Rahimova", "region": "Buxoro viloyati", "graduation_year": 2025},
+    {"external_id": "demo-sardor", "full_name": "Sardor To'rayev", "region": "Buxoro viloyati", "graduation_year": 2024},
+    {"external_id": "demo-javohir", "full_name": "Javohir Karimov", "region": "Buxoro viloyati", "graduation_year": 2025},
+    {"external_id": "demo-jasur", "full_name": "Jasur Nazarov", "region": "Buxoro viloyati", "graduation_year": 2024},
+    {"external_id": "demo-bekzod", "full_name": "Bekzod Ismoilov", "region": "Buxoro viloyati", "graduation_year": 2023},
+    {"external_id": "demo-otabek", "full_name": "Otabek Qodirov", "region": "Buxoro viloyati", "graduation_year": 2025}
+  ],
+  "employers": [
+    {"stir": "999000001", "name": "Buxoro Ofis Servis MChJ", "region": "Buxoro viloyati", "contact": "Rustam"},
+    {"stir": "999000002", "name": "Buxoro Elektr Montaj MChJ", "region": "Buxoro viloyati", "contact": ""}
+  ],
+  "proctors": [
+    {"external_id": "demo-proctor-bdu", "full_name": "Nodira Xasanova", "university": "Buxoro davlat universiteti"}
+  ]
+}

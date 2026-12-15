@@ -1,0 +1,6 @@
+.env
+TZ.md
+db.sqlite3
+__pycache__/
+.venv/
+staticfiles/

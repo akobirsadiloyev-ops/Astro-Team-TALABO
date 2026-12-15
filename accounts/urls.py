@@ -14,4 +14,9 @@ urlpatterns = [
     path("b/chiqish/", views.logout, {"role": "employer"}, name="employer_logout"),
     path("otm/kirish/", views.proctor_login, name="proctor_login"),
     path("otm/chiqish/", views.logout, {"role": "proctor"}, name="proctor_logout"),
+    # Haqiqiy foydalanuvchi: demo kirish yonida.
+    path("t/sinab-koraman/", views.student_try, name="student_try"),
+    path("t/kirish/pin/", views.student_return, name="student_return"),
+    path("b/royxatdan-otish/", views.employer_register, name="employer_register"),
+    path("b/kirish/parol/", views.employer_password_login, name="employer_password_login"),
 ]

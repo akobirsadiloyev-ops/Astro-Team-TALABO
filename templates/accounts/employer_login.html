@@ -34,6 +34,17 @@
   <button type="submit" class="btn btn-primary w-full mt-5">Kirish</button>
   {% if registry.is_demo %}<p class="mt-3 text-xs text-navy/50 text-center">Demo rejimda STIR soliq bazasida tekshirilmaydi.</p>{% endif %}
 </form>
+
+<div class="mt-4 rounded-card bg-white border border-navy/10 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+  <div>
+    <p class="font-semibold">Haqiqiy korxona</p>
+    <p class="text-sm text-navy/60">Parol bilan kirasiz, reytingda faqat haqiqiy sinovchilar chiqadi.</p>
+  </div>
+  <div class="flex gap-2 shrink-0">
+    <a href="{% url 'accounts:employer_password_login' %}" class="btn btn-ghost">Parol bilan kirish</a>
+    <a href="{% url 'accounts:employer_register' %}" class="btn btn-primary">Ro'yxatdan o'tish</a>
+  </div>
+</div>
 {% endblock %}
 
 {% block scripts %}

@@ -5,6 +5,11 @@
   bitta bepul qayta test ochiladi. Ishlatilgani FreeRetest bilan yoziladi, ikkinchi marta ochilmaydi.
 - Qolgan urinishlar pullik. MVP'da pul yechilmaydi: «Pullik (demo)» oynasi chiqadi, talaba
   «Demo rejimda bepul davom etish» bilan testni boshlaydi va bu jurnalga yoziladi. Demo to'xtamaydi.
+  Tasdiqsiz kelgan pullik so'rovni server o'zi boshlamaydi (PaymentRequired).
+- Demo natija (urinishsiz SkillResult) oldingi test hisoblanadi faqat sertifikat bilan: TZ 5-qadamda
+  Dilnoza mini darsdan keyin qayta testni bepul topshiradi. Sertifikatsiz uning 1-haqiqiy testi bepul.
+- Bitta ko'nikma va maqsad daraja uchun sertifikat bitta (learning/services.py), shuning uchun yangi reja
+  tuzib bepul qayta testni ko'paytirib bo'lmaydi.
 """
 
 from dataclasses import dataclass
@@ -20,6 +25,11 @@ FREE_FIRST = "first"
 FREE_RETEST = "retest"
 PAID = "paid"
 LESSON_PASS_SCORE = 80   # mini dars o'tish bali, %
+PAYMENT_REQUIRED = "Bu urinish pullik (demo). Davom etish uchun «Demo rejimda bepul davom etish» tugmasini bosing."
+
+
+class PaymentRequired(Exception):
+    """Pullik urinish, lekin «Pullik (demo)» oynasi tasdiqlanmagan: test boshlanmaydi."""
 
 
 @dataclass
@@ -78,9 +88,15 @@ def page_context(student, skill):
 
 
 def start(student, skill, session=None, demo_confirmed=False):
-    """Urinishni boshlaydi va qanday ochilganini yozadi. Pullik urinish ham boshlanadi (demo), jurnalga tushadi."""
+    """Urinishni boshlaydi va qanday ochilganini yozadi.
+
+    Pullik urinish faqat «Pullik (demo)» tasdiqlansa boshlanadi (demo_confirmed), pul yechilmaydi, jurnalga tushadi.
+    Tasdiqsiz bo'lsa PaymentRequired: urinish yaratilmaydi.
+    """
     with transaction.atomic():
         access = test_access(student, skill)
+        if access.is_paid and not demo_confirmed:
+            raise PaymentRequired
         attempt = services.start_attempt(student, skill, session=session)
         who = services.actor(student)
         if access.is_free_retest:
@@ -90,14 +106,16 @@ def start(student, skill, session=None, demo_confirmed=False):
             except IntegrityError:
                 # Shu sertifikat parallel so'rovda ishlatib bo'lingan: bu urinish pullik (demo) bo'ladi.
                 access = Access(PAID, access.attempts)
+                if not demo_confirmed:
+                    raise PaymentRequired  # tashqi atomic urinishni ham bekor qiladi
             else:
                 AuditLog.record(
                     who, "bepul qayta test",
                     f"{skill.code} · urinish #{attempt.pk} · sertifikat {access.lesson.certificate_id[:8]}…",
                 )
         if access.is_paid:
-            how = "«Demo rejimda bepul davom etish» bosildi" if demo_confirmed else "demo rejimda bepul"
             AuditLog.record(
-                who, "pullik test (demo)", f"{skill.code} · urinish #{attempt.pk} · {access.attempts + 1}-urinish · {how}"
+                who, "pullik test (demo)",
+                f"{skill.code} · urinish #{attempt.pk} · {access.attempts + 1}-urinish · «Demo rejimda bepul davom etish» bosildi",
             )
     return attempt, access

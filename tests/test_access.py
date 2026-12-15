@@ -7,11 +7,13 @@ from django.utils import timezone
 
 from accounts.demo import reset_demo
 from accounts.models import Student
+from learning import content
 from learning.models import LearningPlan, LessonProgress
 from proctoring.models import AuditLog
 from skills import access
 from skills.models import FreeRetest, SkillResult, TestAttempt
 
+from .test_learning import MINI_RIGHT
 from .test_test_flow import TestFlowBase
 
 PAYWALL = "data-paywall"
@@ -156,3 +158,94 @@ class FreeRetestTest(AccessBase):
         Student.objects.filter(pk=self.student.pk).update(is_demo=True)
         reset_demo()
         self.assertEqual(FreeRetest.objects.count(), 0)
+
+
+class ServerGateTest(AccessBase):
+    """Server tasdiqsiz pullik urinishni o'zi boshlamaydi (forma maydoni: demo_pay)."""
+
+    def test_paid_start_without_confirmation_is_refused(self):
+        self.run_test(self.excel)
+        response = self.client.post(reverse("skills:test", args=["excel"]), {"action": "start"})
+        self.assertRedirects(response, reverse("skills:test", args=["excel"]), fetch_redirect_response=False)
+        self.assertEqual(self.attempts(self.excel), 1)
+        self.assertContains(self.start_page(self.excel), "Demo rejimda bepul davom etish")
+        self.assertFalse(AuditLog.objects.filter(action="pullik test (demo)").exists())
+
+    def test_service_raises_without_confirmation(self):
+        self.run_test(self.excel)
+        with self.assertRaises(access.PaymentRequired):
+            access.start(self.student, self.excel)
+        self.assertEqual(self.attempts(self.excel), 1)
+        _, how = access.start(self.student, self.excel, demo_confirmed=True)
+        self.assertEqual((how.kind, self.attempts(self.excel)), (access.PAID, 2))
+
+    def test_free_attempts_need_no_confirmation(self):
+        self.client.post(reverse("skills:test", args=["excel"]), {"action": "start"})
+        self.assertEqual(self.attempts(self.excel), 1)
+
+
+class LessonFlowRetestTest(AccessBase):
+    """Haqiqiy oqim: reja → mini dars (5 tadan 4 ta) → sertifikat → bitta bepul qayta test."""
+
+    def setUp(self):
+        super().setUp()
+        reset_demo()
+        self.client.post(reverse("accounts:student_login"), {"person": "demo-dilnoza"})
+        self.student = Student.objects.get(external_id="demo-dilnoza")
+
+    def plan_and_pass(self, to="3", answers=MINI_RIGHT):
+        with self.settings(ANTHROPIC_API_KEY=""):
+            self.client.post(reverse("learning:plan_new"), {"skill": "excel", "to": to})
+        plan = LearningPlan.objects.filter(student=self.student).first()
+        row = plan.progress.get(lesson=content.MINI_LESSON_ID)
+        self.client.post(reverse("learning:lesson", args=[row.pk]), answers)
+        row.refresh_from_db()
+        return row
+
+    def test_tz_step5_demo_result_then_free_retest(self):
+        # Dilnoza: demo natija Excel A2, urinish yo'q. Mini dars o'tilgach keyingi Excel testi qayta test, bepul.
+        self.assertEqual(access.test_access(self.student, self.excel).kind, access.FREE_FIRST)
+        row = self.plan_and_pass()
+        self.assertEqual(row.score, 100)
+        self.assertEqual(access.test_access(self.student, self.excel).kind, access.FREE_RETEST)
+        self.client.post(reverse("skills:test", args=["excel"]), {"action": "start"})
+        self.assertEqual(FreeRetest.objects.get().lesson, row)
+        page = self.client.get(reverse("learning:certificate", args=[row.certificate_id]))
+        self.assertContains(page, "bepul qayta testi ishlatilgan")
+        self.assertNotContains(page, RETEST_BADGE)
+
+    def test_failed_lesson_unlocks_nothing(self):
+        row = self.plan_and_pass(answers={"q1": "4", "q2": "3", "q3": "0", "q4": "0", "q5": "0"})
+        self.assertEqual((row.score, row.certificate_id), (40, ""))
+        self.assertEqual(access.test_access(self.student, self.excel).kind, access.FREE_FIRST)
+        self.assertNotContains(self.client.get(reverse("accounts:student_profile")), RETEST_BADGE)
+
+    def test_badge_once_per_page(self):
+        row = self.plan_and_pass()
+        attempt = TestAttempt.objects.create(student=self.student, skill=self.excel, status=TestAttempt.STATUS_FINISHED)
+        pages = {
+            "profil": reverse("accounts:student_profile"),
+            "natija": reverse("skills:result", args=[attempt.pk]),
+            "dars": reverse("learning:lesson", args=[row.pk]),
+            "sertifikat": reverse("learning:certificate", args=[row.certificate_id]),
+        }
+        for name, url in pages.items():
+            html = self.client.get(url).content.decode()
+            self.assertEqual(html.count(RETEST_BADGE), 1, name)
+
+    def test_one_certificate_per_skill_and_target(self):
+        first = self.plan_and_pass(to="3")
+        second = self.plan_and_pass(to="3")  # yangi reja, shu maqsad: sertifikat berilmaydi
+        self.assertNotEqual(first.plan_id, second.plan_id)
+        self.assertIsNotNone(second.completed_at)
+        self.assertEqual(second.certificate_id, "")
+        self.assertEqual(list(access.unused_lessons(self.student, self.excel)), [first])
+        page = self.client.get(reverse("learning:lesson", args=[second.pk]))
+        self.assertContains(page, "sertifikat avval berilgan")
+        self.assertContains(page, reverse("learning:certificate", args=[first.certificate_id]))
+        plan_page = self.client.get(reverse("learning:plan", args=[second.plan_id]))
+        self.assertContains(plan_page, reverse("learning:certificate", args=[first.certificate_id]))
+        # Boshqa maqsad daraja (B2): o'z sertifikati va o'z bepul qayta testi.
+        third = self.plan_and_pass(to="4")
+        self.assertTrue(third.certificate_id)
+        self.assertEqual(access.unused_lessons(self.student, self.excel).count(), 2)

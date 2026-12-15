@@ -1,3 +1,4 @@
+{% load retest %}{% free_retest_badge attempt.student skill link=True %}
 {% if show %}
   <a href="{% url 'learning:plan_new' %}?skill={{ skill.code }}&amp;to={{ to }}" class="btn btn-ghost w-full mt-4">{{ skill.name }} {{ to_label }} uchun o'quv reja →</a>
 {% endif %}

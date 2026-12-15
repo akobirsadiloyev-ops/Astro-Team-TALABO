@@ -199,8 +199,25 @@ def percent(correct, total):
     return (200 * correct + total) // (2 * total) if total else 0
 
 
+def target_certificate(plan):
+    """Shu talaba, ko'nikma va maqsad daraja uchun berilgan sertifikat. Bittadan ortiq bo'lmaydi."""
+    return (
+        LessonProgress.objects.filter(
+            plan__student_id=plan.student_id, plan__skill_id=plan.skill_id, plan__to_level=plan.to_level
+        )
+        .exclude(certificate_id="")
+        .select_related("plan")
+        .order_by("completed_at", "pk")
+        .first()
+    )
+
+
 def submit(progress, answers):
-    """Mashqni serverda baholaydi. Eng yaxshi natija saqlanadi, 80% dan keyin dars o'tilgan bo'ladi."""
+    """Mashqni serverda baholaydi. Eng yaxshi natija saqlanadi, 80% dan keyin dars o'tilgan bo'ladi.
+
+    Sertifikat (va u ochadigan bepul qayta test) bitta ko'nikma va bitta maqsad daraja uchun bir marta beriladi:
+    yangi reja tuzib, darsni qayta o'tib, bepul qayta testni ko'paytirib bo'lmaydi.
+    """
     key = answer_key(progress)
     marks = [check(q, a) for q, a in zip(key, answers)]
     correct = sum(marks)
@@ -208,10 +225,14 @@ def submit(progress, answers):
     passed = score >= content.PASS_PERCENT
     with transaction.atomic():
         row = LessonProgress.objects.select_for_update().select_related("plan__student", "plan__skill").get(pk=progress.pk)
+        # Bir maqsad uchun parallel ikki reja bir vaqtda sertifikat olmasin (PostgreSQL'da qator qulfi).
+        list(LearningPlan.objects.select_for_update().filter(
+            student_id=row.plan.student_id, skill_id=row.plan.skill_id, to_level=row.plan.to_level
+        ).values_list("pk", flat=True))
         row.score = max(row.score or 0, score)
         if passed and row.completed_at is None:
             row.completed_at = timezone.now()
-        new_certificate = passed and is_mini(row) and not row.certificate_id
+        new_certificate = passed and is_mini(row) and not row.certificate_id and target_certificate(row.plan) is None
         if new_certificate:
             row.certificate_id = secrets.token_hex(16)
         row.save(update_fields=["score", "completed_at", "certificate_id"])

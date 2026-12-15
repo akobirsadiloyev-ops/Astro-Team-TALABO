@@ -9,7 +9,7 @@ from skills.models import Skill
 
 from ai.vacancy import extract_vacancy
 
-from .forms import CONDITIONS, MAX_QUESTIONS, MAX_REQUIREMENTS, VacancyForm, parse_questions, parse_requirements
+from .forms import CONDITIONS, MAX_QUESTIONS, MAX_REQUIREMENTS, VacancyForm, known_conditions, parse_questions, parse_requirements
 from .matching import rank_candidates
 from .models import Vacancy, VacancyQuestion, VacancyRequirement
 
@@ -30,7 +30,7 @@ def vacancy_new(request, employer):
         form = VacancyForm(request.POST)
         requirements, requirement_errors = parse_requirements(request.POST)
         questions, question_errors = parse_questions(request.POST)
-        conditions = [c for c in request.POST.getlist("conditions") if c in dict(CONDITIONS)]
+        conditions = known_conditions(request.POST.getlist("conditions"))
         raw_text = request.POST.get("raw_text", "").strip()[:3000]
         chosen = [(s.code, level) for s, level in requirements]
         if form.is_valid() and not requirement_errors and not question_errors:

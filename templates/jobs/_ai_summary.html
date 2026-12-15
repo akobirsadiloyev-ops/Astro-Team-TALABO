@@ -1,0 +1,42 @@
+{% load static %}{% comment %}
+Reyting ustidagi «AI xulosasi» kartasi. Matn POST jobs:candidates_ai_summary dan keyin keladi (static/js/ai-summary.js).
+AI ga faqat anonim raqamlar ketadi; tartib va foizni kod hisoblaydi. Kalit yo'q bo'lsa so'rov yuborilmaydi.
+{% endcomment %}
+<section id="ai-summary" class="ai-card ai-summary mt-5 anim-fade-up anim-delay-1" aria-labelledby="ai-summary-title"
+         data-state="{% if not ai_enabled %}off{% elif not matches %}empty{% else %}loading{% endif %}"
+         {% if ai_enabled and matches %}data-url="{% url 'jobs:candidates_ai_summary' vacancy.pk %}"{% if proctored_only %} data-otm="1"{% endif %}{% endif %}>
+  <div class="ai-card__head">
+    <span class="ai-card__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+    </span>
+    <div class="min-w-0 flex-1">
+      <h2 id="ai-summary-title" class="font-semibold">AI xulosasi</h2>
+      <p class="ai-card__note">AI reyting tartibi va foizlarni o'zgartirmaydi: ularni kod hisoblaydi.</p>
+    </div>
+    <span class="ai-badge shrink-0">AI</span>
+  </div>
+
+  <div class="ai-card__body">
+    {% if not ai_enabled %}
+      <p class="ai-summary__state"><span class="ai-summary__dot" aria-hidden="true">○</span> AI ulanmagan. Xulosa yo'q: har nomzodni «Nega mos?» izohidan ko'ring.</p>
+    {% elif not matches %}
+      <p class="ai-summary__state"><span class="ai-summary__dot" aria-hidden="true">○</span> Nomzod chiqqanda AI qisqa xulosa yozadi.</p>
+    {% else %}
+      {% csrf_token %}
+      <div data-ai-loading>
+        {% include "components/_ai_thinking.html" with id="ai-summary-thinking" text="AI tahlil qilyapti…" show=True %}
+        <div class="ai-skeleton mt-3" aria-hidden="true"><i></i><i></i><i style="width: 62%"></i></div>
+      </div>
+      <div data-ai-result hidden>
+        <p class="ai-summary__text" data-ai-text></p>
+        <ol class="ai-summary__top" data-ai-top></ol>
+        <p class="ai-summary__foot" data-ai-foot>AI ga faqat raqamlar yuborildi: ism, OTM va viloyat yuborilmagan.</p>
+      </div>
+      <div data-ai-error hidden>
+        <p class="ai-summary__state" role="alert"><span class="ai-summary__dot is-err" aria-hidden="true">!</span> <span data-ai-error-text>AI hozir javob bermadi.</span></p>
+        <button type="button" class="btn btn-ghost mt-3" data-ai-retry>↻ Qayta urinish</button>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% if ai_enabled and matches %}<script src="{% static 'js/ai-summary.js' %}" defer></script>{% endif %}

@@ -1,15 +1,17 @@
-/* Umumiy AI va ovoz komponentlari: mikrofon, to'lqin, «AI tahlil qilyapti», chat pufakchalari.
-   JS: static/js/talabo-ai.js. Shablonlar: templates/components/_mic.html, _ai_thinking.html */
+/* Umumiy AI va ovoz komponentlari: mikrofon, to'lqin, «AI tahlil qilyapti», chat pufakchalari, AI karta.
+   JS: static/js/talabo-ai.js. Shablonlar: templates/components/_mic.html, _ai_thinking.html
+   Klass nomlari boshqa sahifalarda ishlatiladi: nomini o'zgartirmang, faqat ko'rinishini. */
 
 /* ---------- AI belgisi ---------- */
 .ai-badge {
   display: inline-flex; align-items: center; gap: .35rem;
   padding: .2rem .6rem; border-radius: 999px;
-  font-size: .75rem; font-weight: 700; letter-spacing: .02em;
+  font-size: .75rem; font-weight: 700; letter-spacing: .02em; white-space: nowrap;
   color: var(--teal); background: rgba(31, 122, 115, .10);
+  box-shadow: inset 0 0 0 1px rgba(31, 122, 115, .14);
 }
 .ai-badge::before {
-  content: ""; width: .5rem; height: .5rem; border-radius: 999px;
+  content: ""; flex: none; width: .5rem; height: .5rem; border-radius: 999px;
   background: conic-gradient(from 0deg, var(--teal), var(--ok), var(--amber), var(--teal));
   animation: ai-spin 2.4s linear infinite;
 }
@@ -20,45 +22,103 @@
   min-height: 44px; padding: .55rem 1rem; border-radius: 999px;
   font-weight: 600; color: var(--navy); background: #fff;
   border: 1px solid var(--line); box-shadow: var(--shadow-sm);
-  transition: background var(--dur) var(--ease-out), color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out), transform var(--dur-fast);
+  transition: background var(--dur) var(--ease-out), color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out), transform var(--dur-fast);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.ai-mic:hover { box-shadow: var(--shadow-md); }
+/* display: inline-flex [hidden] ni bosib ketmasin: ovoz qo'llanmasa tugma haqiqatan yashirinadi */
+.ai-mic[hidden] { display: none; }
+.ai-mic:hover { box-shadow: var(--shadow-md); border-color: rgba(31, 122, 115, .35); }
 .ai-mic:active { transform: scale(.97); }
 .ai-mic:focus-visible { outline: 3px solid var(--glow-teal); outline-offset: 2px; }
-.ai-mic-icon { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 999px; background: var(--teal); color: #fff; flex: none; }
-.ai-mic-icon svg { width: 1.05rem; height: 1.05rem; }
-.ai-mic.is-listening { background: var(--navy); color: #fff; border-color: var(--navy); box-shadow: 0 0 0 6px rgba(255, 107, 91, .18); }
-.ai-mic.is-listening .ai-mic-icon { background: var(--coral); animation: ai-pulse 1.4s var(--ease-out) infinite; }
+.ai-mic-icon {
+  position: relative; display: grid; place-items: center; flex: none;
+  width: 2rem; height: 2rem; border-radius: 999px;
+  background: linear-gradient(160deg, var(--teal-2), var(--teal)); color: #fff;
+  transition: background var(--dur) var(--ease-out), transform var(--dur) var(--ease-spring);
+}
+.ai-mic-icon svg { position: relative; z-index: 1; width: 1.05rem; height: 1.05rem; }
+.ai-mic.is-listening {
+  background: var(--navy); color: #fff; border-color: var(--navy);
+  box-shadow: 0 0 0 6px rgba(255, 107, 91, .16), 0 14px 30px -16px rgba(14, 39, 56, .8);
+}
+.ai-mic.is-listening .ai-mic-icon { background: linear-gradient(160deg, #FF8A7D, var(--coral)); animation: ai-pulse 1.4s var(--ease-out) infinite; }
 
 /* Katta mikrofon (vakansiya, bosh sahifa) */
 .ai-mic.ai-mic-lg { flex-direction: column; gap: .75rem; padding: 1.25rem 1.5rem; border-radius: var(--radius-lg); min-width: 12rem; }
 .ai-mic.ai-mic-lg .ai-mic-icon { width: 5rem; height: 5rem; box-shadow: 0 18px 40px -16px var(--glow-teal); }
 .ai-mic.ai-mic-lg .ai-mic-icon svg { width: 2.2rem; height: 2.2rem; }
 .ai-mic.ai-mic-lg .ai-mic-label { font-size: .95rem; }
+.ai-mic.ai-mic-lg:hover .ai-mic-icon { transform: scale(1.04); }
+/* Katta mikrofon tinglayotganda ikki to'lqin halqasi tarqaladi */
+.ai-mic.ai-mic-lg.is-listening .ai-mic-icon { animation: none; box-shadow: 0 18px 40px -16px rgba(255, 107, 91, .7); transform: scale(1.04); }
+.ai-mic.ai-mic-lg.is-listening .ai-mic-icon::before,
+.ai-mic.ai-mic-lg.is-listening .ai-mic-icon::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  border: 2px solid rgba(255, 107, 91, .55);
+  animation: ai-ripple 1.8s var(--ease-out) infinite;
+}
+.ai-mic.ai-mic-lg.is-listening .ai-mic-icon::after { animation-delay: .9s; }
 
-/* ---------- To'lqin ---------- */
+/* ---------- To'lqin ----------
+   Tinch holatda to'lqin shaklidagi belgi, tinglayotganda har ustun o'z tezligida tebranadi.
+   Haqiqiy ovoz balandligi kelsa (.is-live-levels) --lvl ishlaydi. */
 .ai-wave { display: inline-flex; align-items: center; gap: 3px; height: 1.5rem; }
-.ai-wave i { display: block; width: 3px; height: 100%; border-radius: 3px; background: currentColor; opacity: .35; transform: scaleY(.2); transform-origin: center; transition: transform 90ms linear; }
+.ai-wave i {
+  --idle: .22;
+  display: block; width: 3px; height: 100%; border-radius: 3px;
+  background: currentColor; opacity: .35;
+  transform: scaleY(var(--idle)); transform-origin: center;
+  transition: transform 90ms linear, opacity var(--dur) var(--ease-out), background var(--dur) var(--ease-out);
+}
+.ai-wave i:nth-child(2), .ai-wave i:nth-child(6) { --idle: .38; }
+.ai-wave i:nth-child(3), .ai-wave i:nth-child(5) { --idle: .58; }
+.ai-wave i:nth-child(4) { --idle: .78; }
 .ai-mic-lg .ai-wave { height: 2.25rem; gap: 4px; }
 .ai-mic-lg .ai-wave i { width: 4px; }
-.ai-mic.is-listening .ai-wave i { opacity: 1; background: var(--ok); animation: ai-wave 1s ease-in-out infinite; }
-.ai-mic.is-listening .ai-wave i:nth-child(2) { animation-delay: -.8s; }
-.ai-mic.is-listening .ai-wave i:nth-child(3) { animation-delay: -.6s; }
-.ai-mic.is-listening .ai-wave i:nth-child(4) { animation-delay: -.4s; }
-.ai-mic.is-listening .ai-wave i:nth-child(5) { animation-delay: -.2s; }
-.ai-mic.is-listening .ai-wave i:nth-child(6) { animation-delay: -.7s; }
-.ai-mic.is-listening .ai-wave i:nth-child(7) { animation-delay: -.3s; }
+.ai-mic.is-listening .ai-wave i {
+  opacity: 1;
+  background: linear-gradient(180deg, #7BF0B8, var(--ok) 55%, var(--teal-2));
+  box-shadow: 0 0 10px rgba(43, 182, 115, .45);
+  animation: ai-wave 1s ease-in-out infinite;
+}
+.ai-mic.is-listening .ai-wave i:nth-child(1) { animation-duration: 1.10s; animation-delay: -.30s; }
+.ai-mic.is-listening .ai-wave i:nth-child(2) { animation-duration: .90s;  animation-delay: -.80s; }
+.ai-mic.is-listening .ai-wave i:nth-child(3) { animation-duration: 1.20s; animation-delay: -.60s; }
+.ai-mic.is-listening .ai-wave i:nth-child(4) { animation-duration: .80s;  animation-delay: -.40s; }
+.ai-mic.is-listening .ai-wave i:nth-child(5) { animation-duration: 1.05s; animation-delay: -.20s; }
+.ai-mic.is-listening .ai-wave i:nth-child(6) { animation-duration: .95s;  animation-delay: -.70s; }
+.ai-mic.is-listening .ai-wave i:nth-child(7) { animation-duration: 1.15s; animation-delay: -.50s; }
 /* Haqiqiy ovoz balandligi kelganda CSS animatsiya o'rniga --lvl ishlaydi */
-.ai-mic.is-listening.is-live-levels .ai-wave i { animation: none; transform: scaleY(var(--lvl, .2)); }
+.ai-mic.is-listening.is-live-levels .ai-wave i { animation: none; transform: scaleY(var(--lvl, .2)); transition: transform 80ms ease-out; }
 
-/* ---------- «AI tahlil qilyapti» ---------- */
-.ai-thinking { display: inline-flex; align-items: center; gap: .6rem; padding: .5rem .85rem; border-radius: 999px; background: rgba(31, 122, 115, .08); color: var(--teal); font-size: .875rem; font-weight: 600; }
+/* ---------- «AI tahlil qilyapti» ----------
+   Yumshoq pill, atrofida aylanib yuradigan rangli chegara, nuqtalar sakraydi, matn ustidan yorug'lik o'tadi. */
+.ai-thinking {
+  display: inline-flex; align-items: center; gap: .6rem;
+  padding: .5rem .95rem .5rem .8rem; border-radius: 999px;
+  color: var(--teal); font-size: .875rem; font-weight: 600;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#F1F8F6, #F1F8F6) padding-box,
+    linear-gradient(90deg, rgba(31, 122, 115, .55), rgba(43, 182, 115, .55), rgba(245, 166, 35, .55), rgba(31, 122, 115, .55)) border-box;
+  background-size: 100% 100%, 300% 100%;
+  box-shadow: 0 8px 20px -14px var(--glow-teal);
+  animation: ai-border 3s linear infinite;
+}
 .ai-thinking[hidden] { display: none; }
-.ai-thinking-dots { display: inline-flex; gap: 4px; }
-.ai-thinking-dots i { width: 6px; height: 6px; border-radius: 999px; background: currentColor; animation: ai-dot 1.2s ease-in-out infinite; }
-.ai-thinking-dots i:nth-child(2) { animation-delay: .15s; }
-.ai-thinking-dots i:nth-child(3) { animation-delay: .3s; }
+.ai-thinking.is-on { animation: ai-border 3s linear infinite, ai-in var(--dur) var(--ease-out); }
+.ai-thinking-dots { display: inline-flex; align-items: center; gap: 4px; }
+.ai-thinking-dots i { width: 6px; height: 6px; border-radius: 999px; background: var(--teal); animation: ai-dot 1.2s ease-in-out infinite; }
+.ai-thinking-dots i:nth-child(2) { background: var(--ok); animation-delay: .15s; }
+.ai-thinking-dots i:nth-child(3) { background: var(--amber); animation-delay: .3s; }
+.ai-thinking-text {
+  background: linear-gradient(90deg, var(--teal) 0%, var(--teal) 40%, #3FCF8E 50%, var(--teal) 60%, var(--teal) 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: ai-shimmer 2s linear infinite;
+}
 
 /* AI to'ldirgan maydon qisqa yorishadi */
 .ai-filled { animation: ai-fill 1.4s var(--ease-out); }
@@ -71,14 +131,92 @@
 .ai-msg-score { align-self: flex-start; background: rgba(43, 182, 115, .10); border: 1px solid rgba(43, 182, 115, .35); border-bottom-left-radius: 6px; }
 .ai-msg-meta { display: block; margin-bottom: .2rem; font-size: .72rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; opacity: .6; }
 
+/* ---------- AI karta (reytingdagi «AI xulosasi») ---------- */
+.ai-card {
+  position: relative; border-radius: var(--radius-card); padding: 1.1rem 1.25rem;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(120deg, rgba(31, 122, 115, .55), rgba(43, 182, 115, .40) 45%, rgba(245, 166, 35, .45)) border-box;
+  box-shadow: var(--shadow-md);
+}
+.ai-card [hidden] { display: none !important; }
+.ai-card__head { display: flex; align-items: flex-start; gap: .75rem; }
+.ai-card__icon {
+  flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 12px;
+  color: #fff; background: linear-gradient(135deg, var(--teal), var(--ok));
+  box-shadow: 0 8px 18px -10px var(--glow-teal);
+}
+.ai-card__icon svg { width: 1.2rem; height: 1.2rem; }
+.ai-card__note { margin-top: .1rem; font-size: .8125rem; color: var(--ink-soft); }
+.ai-card__body { margin-top: .9rem; }
+
+.ai-skeleton { display: grid; gap: .5rem; max-width: 40rem; }
+.ai-skeleton i {
+  display: block; height: .7rem; border-radius: 999px;
+  background: linear-gradient(90deg, rgba(14, 39, 56, .06) 25%, rgba(14, 39, 56, .12) 50%, rgba(14, 39, 56, .06) 75%);
+  background-size: 200% 100%;
+  animation: ai-shimmer 1.4s linear infinite;
+}
+
+.ai-summary__text { font-size: 1rem; line-height: 1.55; max-width: 70ch; }
+.ai-summary__top { list-style: none; margin: .9rem 0 0; padding: 0; display: grid; gap: .75rem; }
+@media (min-width: 768px) { .ai-summary__top { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ai-summary__item { border-radius: 14px; background: var(--page); border: 1px solid var(--line); padding: .8rem .9rem; animation: ai-in var(--dur) var(--ease-out) both; }
+.ai-summary__item:nth-child(2) { animation-delay: 60ms; }
+.ai-summary__item:nth-child(3) { animation-delay: 120ms; }
+.ai-summary__who { display: flex; align-items: center; gap: .5rem; font-weight: 700; min-width: 0; }
+.ai-summary__rank {
+  flex: none; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 8px;
+  font-size: .75rem; font-weight: 800; background: #fff; border: 1px solid var(--line);
+}
+.ai-summary__item:first-child .ai-summary__rank { background: var(--ok); color: #fff; border-color: transparent; }
+.ai-summary__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ai-summary__pct { margin-left: auto; font-size: .875rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ai-summary__line { display: flex; gap: .4rem; margin-top: .45rem; font-size: .875rem; line-height: 1.4; }
+.ai-summary__line b { flex: none; display: inline-flex; align-items: baseline; gap: .25rem; font-weight: 700; }
+.ai-summary__ico { display: inline-grid; place-items: center; width: 1rem; height: 1rem; border-radius: 999px; font-size: .625rem; font-weight: 800; color: #fff; transform: translateY(-1px); }
+.ai-summary__line.is-ok b { color: #1E8A55; }
+.ai-summary__line.is-ok .ai-summary__ico { background: var(--ok); }
+.ai-summary__line.is-risk b { color: #C2410C; }
+.ai-summary__line.is-risk .ai-summary__ico { background: var(--coral); }
+.ai-summary__line.is-ask b { color: var(--teal); }
+.ai-summary__line.is-ask .ai-summary__ico { background: var(--teal); }
+.ai-summary__foot { margin-top: .9rem; font-size: .75rem; color: var(--ink-soft); }
+.ai-summary__state { display: flex; align-items: flex-start; gap: .5rem; font-size: .9375rem; color: var(--ink-soft); }
+.ai-summary__dot { flex: none; display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 999px; font-size: .75rem; font-weight: 800; background: var(--page); color: var(--ink-soft); }
+.ai-summary__dot.is-err { background: rgba(255, 107, 91, .14); color: #C2410C; }
+
+/* «Nega mos?» ichidagi AI suhbat xulosasi */
+.ai-iv { margin: .35rem 0 .2rem 1.25rem; padding: .55rem .7rem; border-radius: 12px; background: #fff; border: 1px solid var(--line); }
+.ai-iv__head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ai-iv__list { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; gap: .3rem; }
+.ai-iv__turn { display: flex; align-items: baseline; gap: .5rem; font-size: .8125rem; line-height: 1.4; }
+.ai-iv__score { flex: none; min-width: 2.4rem; text-align: center; padding: .05rem .35rem; border-radius: 6px; font-weight: 800; font-variant-numeric: tabular-nums; background: rgba(245, 166, 35, .16); color: #8A5A07; }
+.ai-iv__score.is-ok { background: rgba(43, 182, 115, .14); color: #1E8A55; }
+.ai-iv__score.is-low { background: rgba(255, 107, 91, .14); color: #C2410C; }
+.ai-iv__score.is-none { background: var(--page); color: var(--ink-soft); }
+
 @keyframes ai-spin { to { transform: rotate(360deg); } }
 @keyframes ai-pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 107, 91, .55); } 100% { box-shadow: 0 0 0 18px rgba(255, 107, 91, 0); } }
-@keyframes ai-wave { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
-@keyframes ai-dot { 0%, 80%, 100% { transform: translateY(0); opacity: .35; } 40% { transform: translateY(-4px); opacity: 1; } }
+@keyframes ai-ripple { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes ai-wave { 0%, 100% { transform: scaleY(.22); } 30% { transform: scaleY(.95); } 55% { transform: scaleY(.45); } 80% { transform: scaleY(.8); } }
+@keyframes ai-dot { 0%, 80%, 100% { transform: translateY(0) scale(.85); opacity: .4; } 40% { transform: translateY(-4px) scale(1); opacity: 1; } }
+@keyframes ai-border { from { background-position: 0 0, 0% 0; } to { background-position: 0 0, 300% 0; } }
+@keyframes ai-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @keyframes ai-fill { 0% { box-shadow: 0 0 0 0 rgba(43, 182, 115, .0); background-color: rgba(43, 182, 115, .22); } 100% { box-shadow: 0 0 0 6px rgba(43, 182, 115, 0); } }
 @keyframes ai-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
+/* Yuqori kontrast rejimida gradient matn ko'rinmay qolmasin */
+@media (forced-colors: active) {
+  .ai-thinking-text { background: none; -webkit-text-fill-color: currentColor; }
+  .ai-thinking { border-color: CanvasText; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .ai-badge::before, .ai-mic.is-listening .ai-mic-icon, .ai-mic.is-listening .ai-wave i, .ai-thinking-dots i, .ai-filled, .ai-msg { animation: none !important; }
+  .ai-badge::before, .ai-mic.is-listening .ai-mic-icon, .ai-mic.is-listening .ai-wave i, .ai-thinking, .ai-thinking.is-on,
+  .ai-thinking-dots i, .ai-thinking-text, .ai-filled, .ai-msg, .ai-skeleton i, .ai-summary__item,
+  .ai-mic.ai-mic-lg.is-listening .ai-mic-icon::before, .ai-mic.ai-mic-lg.is-listening .ai-mic-icon::after { animation: none !important; }
   .ai-mic.is-listening .ai-wave i { transform: scaleY(.7); }
+  .ai-thinking-dots i { opacity: .8; }
 }

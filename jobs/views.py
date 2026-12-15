@@ -7,6 +7,7 @@ from accounts.session import role_required
 from proctoring.models import AuditLog
 from skills.models import Skill
 
+from ai import summary as ai_summary
 from ai.vacancy import extract_vacancy
 
 from .forms import CONDITIONS, MAX_QUESTIONS, MAX_REQUIREMENTS, VacancyForm, parse_questions, parse_requirements
@@ -103,8 +104,21 @@ def candidates(request, employer, vacancy_id):
             "employer": employer,
             "vacancy": vacancy,
             "requirements": vacancy.requirements.select_related("skill"),
-            "matches": rank_candidates(vacancy, proctored_only=proctored_only),
+            "matches": ai_summary.attach_interviews(rank_candidates(vacancy, proctored_only=proctored_only)),
             "proctored_only": proctored_only,
             "vacancies": employer.vacancies.all(),
         },
     )
+
+
+@require_POST
+@role_required("employer")
+def candidates_ai_summary(request, employer, vacancy_id):
+    """Reytingga AI xulosasi (JSON). Faqat vakansiya egasi; tartib va foizni AI o'zgartirmaydi."""
+    vacancy = get_object_or_404(Vacancy.objects.select_related("employer"), pk=vacancy_id, employer=employer)
+    matches = rank_candidates(vacancy, proctored_only=request.POST.get("otm") == "1")
+    try:
+        data = ai_summary.ranking_summary(vacancy, matches, request=request)
+    except Exception:  # noqa: BLE001 — bu endpoint hech qachon 500 qaytarmaydi
+        data = {"ok": False, "state": "failed", "message": ai_summary.AI_FAILED, "retry": True}
+    return JsonResponse(data)

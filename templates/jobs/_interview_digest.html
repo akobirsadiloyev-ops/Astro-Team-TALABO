@@ -1,0 +1,22 @@
+{% comment %}
+«Nega mos?» ichida shu ko'nikma bo'yicha AI suhbat xulosasi. row: matching.SkillRow, ai.summary.attach_interviews() to'ldiradi.
+S va ballar bazadan o'qiladi, qo'shimcha AI chaqiruvi yo'q. Talabaning javob matni ko'rsatilmaydi.
+{% endcomment %}
+<div class="ai-iv" data-interview-digest>
+  <p class="ai-iv__head">
+    <span class="ai-badge">AI suhbat</span>
+    {% if row.result.attempt.interview_score is not None %}
+      <span class="font-semibold tabular-nums">S = {{ row.result.attempt.interview_score }}/{{ row.interview_max }}</span>
+    {% else %}
+      <span class="text-navy/60">{{ row.result.attempt.interview_note|default:"S hisoblanmadi" }}</span>
+    {% endif %}
+  </p>
+  <ul class="ai-iv__list">
+    {% for t in row.interview_turns %}
+      <li class="ai-iv__turn">
+        <span class="ai-iv__score{% if t.score is None %} is-none{% elif t.score >= 4 %} is-ok{% elif t.score <= 1 %} is-low{% endif %}">{% if t.score is None %}—{% else %}{{ t.score }}/5{% endif %}</span>
+        <span class="min-w-0">{{ t.order }}-savol: {{ t.comment }}{% if t.kind == "rule" %} <span class="text-navy/50">(tizim qo'ydi)</span>{% endif %}</span>
+      </li>
+    {% endfor %}
+  </ul>
+</div>

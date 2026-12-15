@@ -21,6 +21,8 @@
   </div>
 </div>
 
+{% include "jobs/_ai_summary.html" %}
+
 <div class="mt-5 grid gap-4 lg:grid-cols-3">
   <section class="lg:col-span-2 min-w-0">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
@@ -73,6 +75,7 @@
                         {{ row.skill.name }}: {{ row.level_label }}, kerak {{ row.required_label }}.
                         {% if row.result %}Ishonch balli {{ row.trust }}{% if row.proctored %}, OTM nazoratida{% else %}, online{% endif %}{% if row.interview_skipped %}, {{ row.result.attempt.interview_note }}{% endif %}.{% else %}Natija yo'q, ishonch balli 0.{% endif %}
                       </p>
+                      {% if row.interview_turns %}{% include "jobs/_interview_digest.html" %}{% endif %}
                     {% endfor %}
                     <p><span class="font-bold {% if m.j %}text-ok{% else %}text-coral{% endif %}">{% if m.j %}✓{% else %}✕{% endif %}</span>
                       {% if m.is_remote %}Ish masofaviy.{% elif m.region_ok %}Viloyat mos: {{ vacancy.region }}.{% else %}Viloyat boshqa.{% endif %}

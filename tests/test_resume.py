@@ -65,3 +65,14 @@ class ResumeTest(TestCase):
         # Chop etishda faqat sayt sarlavhasi yashiriladi, rezyume ichidagi ism qoladi.
         self.assertContains(response, "body > header.site-header")
         self.assertNotContains(response, "header, footer, .no-print")
+
+
+class ProfileJobsLinkTest(TestCase):
+    def setUp(self):
+        reset_demo()
+
+    def test_profile_links_to_jobs(self):
+        self.client.post(reverse("accounts:student_login"), {"person": "demo-dilnoza"})
+        page = self.client.get(reverse("accounts:student_profile"))
+        self.assertContains(page, f'href="{reverse("tjobs:student_jobs")}"')
+        self.assertContains(page, "Menga mos ishlar")

@@ -1,74 +1,290 @@
 {% extends "base.html" %}
+{% load talabo static %}
 
 {% block title %}AI suhbat · {{ skill.name }} · TALABO{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/student.css' %}">
+<link rel="stylesheet" href="{% static 'css/interview.css' %}">
+{% endblock %}
+{% block bar_width %}max-w-xl{% endblock %}
 {% block main_width %}max-w-xl{% endblock %}
 
+{% block header_right %}
+  <span class="text-sm font-semibold text-navy/70">{{ skill.name }} · AI suhbat</span>
+{% endblock %}
+
 {% block content %}
-<div class="space-y-4">
-  <div class="flex items-center justify-between text-sm text-navy/70">
-    <span>{{ skill.name }} · AI suhbat</span>
-    <span>{{ turn.order }}/{{ total }}-savol</span>
+<div id="iv-panel" class="st-panel sticky top-16 z-20 -mx-4 px-4 pt-2 pb-3 backdrop-blur border-b border-navy/5">
+  <div class="flex items-center justify-between gap-3">
+    <span class="text-sm font-semibold text-navy/70"><span id="iv-order" class="text-3xl font-extrabold text-navy">{{ turn.order }}</span>/{{ total }}-savol</span>
+    <span id="timer" class="st-timer font-mono text-4xl font-extrabold tabular-nums" role="timer" aria-live="off">{{ remaining|mmss }}</span>
   </div>
-
-  <div class="h-2 w-full rounded-full bg-navy/10 overflow-hidden" aria-hidden="true">
-    <div id="timer-bar" class="h-full bg-teal transition-all" style="width: 100%"></div>
+  <div class="mt-2 h-1.5 rounded-full bg-navy/10 overflow-hidden" aria-hidden="true">
+    <div id="timebar" class="h-full bg-teal transition-[width] duration-1000 ease-linear" style="width: {% widthratio remaining seconds 100 %}%"></div>
   </div>
-  <p class="text-sm text-navy/70">Qolgan vaqt: <strong id="timer-left" class="text-navy">{{ remaining }}</strong> soniya</p>
-
-  <section class="rounded-card bg-white border border-navy/10 p-5 shadow-sm">
-    <p class="text-xs font-semibold uppercase tracking-wide text-teal mb-2">AI savoli</p>
-    <p class="text-lg text-navy">{{ turn.question }}</p>
-  </section>
-
-  <form method="post" id="interview-form" class="space-y-3">
-    {% csrf_token %}
-    <input type="hidden" name="order" value="{{ turn.order }}">
-    <label for="answer" class="block text-sm font-medium text-navy">Javobingiz ({{ min_chars }}–{{ max_chars }} belgi)</label>
-    <textarea id="answer" name="answer" rows="5" maxlength="{{ max_chars }}" required
-              onpaste="event.preventDefault()" ondrop="event.preventDefault()"
-              class="w-full rounded-card border border-navy/20 bg-white p-3 text-navy focus:border-teal focus:outline-none"
-              placeholder="O'z so'zlaringiz bilan qisqa tushuntiring. Nusxa qo'yish o'chirilgan."></textarea>
-    <p class="text-sm text-navy/70"><span id="char-count">0</span>/{{ max_chars }} belgi · kamida {{ min_chars }}</p>
-    <button type="submit" id="submit-btn" class="w-full rounded-card bg-navy text-white font-semibold py-3 disabled:opacity-50">Javob berish</button>
-    <p id="thinking" class="hidden text-center text-sm text-teal">AI tahlil qilyapti…</p>
-  </form>
+  <p class="mt-1.5 text-xs text-navy/55">Har savolga {{ seconds }} soniya, vaqtni server hisoblaydi.</p>
 </div>
+
+{% if not ai_enabled %}
+  <div class="mt-3 rounded-card border border-amber/50 bg-amber/10 px-4 py-3 text-sm" role="alert">AI hozir ulanmagan: javoblar baholanmaydi, soxta ball qo'yilmaydi.</div>
+{% endif %}
+
+<div id="chat" class="ai-chat mt-4" aria-live="polite">
+  <div class="ai-msg ai-msg-ai">
+    <span class="ai-msg-meta">AI</span>
+    <p>Test tugadi. Endi {{ total }} ta qisqa savol beraman. Ovoz bilan ayting yoki yozing. Har javobni 0–5 ball bilan baholayman.</p>
+  </div>
+  {% for t in history %}
+    {% include "skills/_interview_question.html" %}
+    {% include "skills/_interview_reply.html" %}
+  {% endfor %}
+  {% include "skills/_interview_question.html" with t=turn %}
+</div>
+
+<div class="mt-3">{% include "components/_ai_thinking.html" with id="ai-thinking" text="AI tahlil qilyapti…" %}</div>
+<div id="iv-outcome" class="mt-4" hidden></div>
+
+<form method="post" id="iv-form" action="{% url 'skills:interview' attempt.pk %}"
+      class="mt-4 rounded-card bg-white border border-navy/10 p-4 shadow-sm space-y-3"
+      data-answer-url="{% url 'skills:interview_answer' attempt.pk %}" data-remaining="{{ remaining }}"
+      data-seconds="{{ seconds }}" data-min="{{ min_chars }}" data-max="{{ max_chars }}">
+  {% csrf_token %}
+  <input type="hidden" name="order" id="iv-order-input" value="{{ turn.order }}">
+  <input type="hidden" name="timeout" id="iv-timeout" value="0">
+  <label for="answer" class="block text-sm font-semibold">Javobingiz ({{ min_chars }}–{{ max_chars }} belgi)</label>
+  <textarea id="answer" name="answer" rows="4" maxlength="{{ max_chars }}" required
+            onpaste="event.preventDefault()" ondrop="event.preventDefault()" autocomplete="off"
+            class="iv-answer w-full rounded-xl border border-navy/20 bg-white p-3 text-navy focus:border-teal focus:outline-none"
+            placeholder="Mikrofonni bosib ayting yoki yozing. Nusxa qo'yish o'chirilgan."></textarea>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    {% include "components/_mic.html" with id="answer-mic" target="#answer" label="Ovoz bilan javob" label_on="Tinglayapman… to'xtatish" %}
+    <p class="text-sm text-navy/60"><span id="char-count">0</span>/{{ max_chars }} · kamida {{ min_chars }}</p>
+  </div>
+  <p id="iv-hint" class="text-sm font-medium text-coral" role="alert" hidden></p>
+  <button type="submit" id="submit-btn" class="btn btn-primary w-full">Javob berish</button>
+</form>
 {% endblock %}
 
 {% block scripts %}
 <script>
 (function () {
-  var total = {{ seconds }}, left = {{ remaining }};
-  var bar = document.getElementById("timer-bar"), label = document.getElementById("timer-left");
-  var form = document.getElementById("interview-form"), area = document.getElementById("answer");
-  var counter = document.getElementById("char-count"), btn = document.getElementById("submit-btn");
-  var sent = false;
-  function send() {
-    if (sent) return;
-    sent = true;
-    btn.disabled = true;
-    document.getElementById("thinking").classList.remove("hidden");
-    form.submit();
+  var AI = window.TalaboAI;
+  var form = document.getElementById("iv-form");
+  if (!AI || !form) return;  // JS moduli yuklanmasa forma oddiy POST bilan ishlaydi.
+
+  var area = document.getElementById("answer");
+  var orderInput = document.getElementById("iv-order-input");
+  var btn = document.getElementById("submit-btn");
+  var counter = document.getElementById("char-count");
+  var hint = document.getElementById("iv-hint");
+  var chat = document.getElementById("chat");
+  var panel = document.getElementById("iv-panel");
+  var timer = document.getElementById("timer");
+  var bar = document.getElementById("timebar");
+  var orderLabel = document.getElementById("iv-order");
+  var thinkingEl = document.getElementById("ai-thinking");
+  var outcomeBox = document.getElementById("iv-outcome");
+  var micBtn = document.getElementById("answer-mic");
+  var answerUrl = form.dataset.answerUrl;
+  var seconds = parseInt(form.dataset.seconds, 10) || 90;
+  var minChars = parseInt(form.dataset.min, 10) || 30;
+  var maxChars = parseInt(form.dataset.max, 10) || 300;
+
+  var deadline = 0, tickId = 0, busy = false, done = false, pendingSend = null, mine = null, errorEl = null;
+
+  /* ---------- Nusxa qo'yish o'chiq, ovoz bilan aytish ruxsat ---------- */
+  area.addEventListener("beforeinput", function (e) {
+    var t = e.inputType || "";
+    if (t === "insertFromPaste" || t === "insertFromPasteAsQuotation" || t === "insertFromDrop") e.preventDefault();
+  });
+
+  var mic = AI.mic(micBtn, {
+    target: area,
+    onStart: function () { area.classList.add("is-listening"); hideHint(); },
+    onStop: function () {
+      area.classList.remove("is-listening");
+      if (pendingSend) { var fn = pendingSend; pendingSend = null; fn(); }
+    }
+  });
+  function listening() { return !!(mic && mic.isListening()); }
+  // Mikrofon to'xtagach oxirgi so'zlar ham yozilsin, keyin yuboriladi.
+  function afterMic(fn) {
+    if (!listening()) { fn(); return; }
+    pendingSend = fn;
+    mic.stop();
+    setTimeout(function () { if (pendingSend === fn) { pendingSend = null; fn(); } }, 1500);
   }
-  function tick() {
-    label.textContent = left;
-    bar.style.width = Math.max(0, left / total * 100) + "%";
-    if (left <= 15) { bar.classList.remove("bg-teal"); bar.classList.add("bg-coral"); }
-    if (left <= 0) { area.removeAttribute("required"); send(); return; }
-    left -= 1;
-    setTimeout(tick, 1000);
-  }
-  area.addEventListener("input", function () {
+
+  /* ---------- Belgilar soni ---------- */
+  function count() {
     var n = area.value.trim().length;
     counter.textContent = n;
-    counter.className = n >= {{ min_chars }} ? "text-ok" : "text-amber";
+    counter.className = "font-semibold " + (n > maxChars ? "text-coral" : n >= minChars ? "text-ok" : "text-amber");
+    btn.disabled = busy || done || n < minChars;
+  }
+  function showHint(text) { hint.textContent = text; hint.hidden = false; }
+  function hideHint() { hint.hidden = true; }
+  area.addEventListener("input", function () { count(); if (area.value.trim().length >= minChars) hideHint(); });
+
+  /* ---------- Ovozda o'qish ---------- */
+  function revealReplay(root) {
+    if (!AI.voice.canSpeak) return;
+    root.querySelectorAll("[data-replay]").forEach(function (b) { b.hidden = false; });
+  }
+  function speak(bubble) {
+    if (!AI.voice.canSpeak || !bubble || listening()) return;
+    var text = bubble.querySelector("[data-question-text]").textContent.trim();
+    var b = bubble.querySelector("[data-replay]");
+    chat.querySelectorAll("[data-replay].is-speaking").forEach(function (x) { x.classList.remove("is-speaking"); });
+    if (b) b.classList.add("is-speaking");
+    AI.voice.speak(text, { onEnd: function () { if (b) b.classList.remove("is-speaking"); } });
+  }
+  chat.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-replay]");
+    if (!b || busy) return;
+    // Mikrofon AI ovozini yozib olmasin: avval to'xtaydi, keyin o'qiladi.
+    afterMic(function () { speak(b.closest("[data-question]")); });
   });
+  function lastQuestion() {
+    var all = chat.querySelectorAll("[data-question]");
+    return all[all.length - 1];
+  }
+
+  /* ---------- Taymer: qolgan vaqtni server aytadi ---------- */
+  function startTimer(remaining) {
+    deadline = Date.now() + remaining * 1000;
+    clearTimeout(tickId);
+    tick();
+  }
+  function tick() {
+    var left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    timer.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+    bar.style.width = (100 * left / seconds) + "%";
+    var low = left <= 15;
+    timer.classList.toggle("text-coral", low);
+    timer.classList.toggle("is-low", low);
+    bar.classList.toggle("bg-coral", low);
+    bar.classList.toggle("bg-teal", !low);
+    if (left <= 0) { send(true); return; }
+    tickId = setTimeout(tick, 250);
+  }
+
+  /* ---------- Chat ---------- */
+  function append(html) {
+    var box = document.createElement("div");
+    box.innerHTML = html;
+    var first = null;
+    while (box.firstChild) {
+      var node = box.firstChild;
+      chat.appendChild(node);
+      if (!first && node.nodeType === 1) first = node;
+    }
+    return first;
+  }
+  function myBubble(text) {
+    var el = document.createElement("div");
+    el.className = "ai-msg ai-msg-me";
+    var meta = document.createElement("span");
+    meta.className = "ai-msg-meta";
+    meta.textContent = "Siz";
+    var p = document.createElement("p");
+    p.className = text ? "whitespace-pre-line break-words" : "italic opacity-80";
+    p.textContent = text || "Javob yo'q";
+    el.appendChild(meta);
+    el.appendChild(p);
+    chat.appendChild(el);
+    return el;
+  }
+  function errorBubble(text) {
+    errorEl = document.createElement("div");
+    errorEl.className = "ai-msg iv-msg-none iv-error";
+    errorEl.setAttribute("role", "alert");
+    errorEl.textContent = text;
+    chat.appendChild(errorEl);
+  }
+  function setBusy(on) {
+    busy = on;
+    area.readOnly = on;
+    if (micBtn) micBtn.disabled = on;
+    count();
+  }
+
+  function send(timedOut) {
+    if (busy || done) return;
+    if (!timedOut && area.value.trim().length < minChars) {
+      showHint("Kamida " + minChars + " belgi yozing yoki ayting.");
+      area.focus();
+      return;
+    }
+    setBusy(true);
+    hideHint();
+    clearTimeout(tickId);
+    AI.voice.cancel();
+    afterMic(function () {
+      var text = area.value.trim().slice(0, maxChars);
+      var order = orderInput.value;
+      if (errorEl) { errorEl.remove(); errorEl = null; }
+      mine = myBubble(text);
+      AI.thinking(thinkingEl, true, timedOut ? "Vaqt tugadi. Javob yuborilmoqda…" : "AI tahlil qilyapti…");
+      thinkingEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      var timeout = timedOut ? "1" : "0";
+      AI.postJSON(answerUrl, { order: order, answer: text, timeout: timeout }).then(function (data) {
+        AI.thinking(thinkingEl, false);
+        if (!data || !data.ok) { fail(data || {}); return; }
+        append(data.score_html);
+        if (data.next) nextQuestion(data.next, data.next_html);
+        else finish(data.outcome_html);
+      }, function () {
+        // Tarmoq xatosi: oddiy forma bilan yuboriladi. Server tartibni tekshiradi, javob ikki marta yozilmaydi.
+        orderInput.value = order;
+        document.getElementById("iv-timeout").value = timeout;
+        area.readOnly = false;
+        area.value = text;
+        form.submit();
+      });
+    });
+  }
+
+  function fail(data) {
+    if (data.reload) { window.location.reload(); return; }
+    if (data.result_url) { window.location.href = data.result_url; return; }
+    if (mine) { mine.remove(); mine = null; }
+    errorBubble((data.message || "Javob yuborilmadi.") + " Qayta urinib ko'ring.");
+    setBusy(false);
+    tick();
+  }
+
+  function nextQuestion(next, html) {
+    var bubble = append(html);
+    revealReplay(bubble);
+    orderInput.value = next.order;
+    orderLabel.textContent = next.order;
+    area.value = "";
+    setBusy(false);
+    startTimer(next.remaining);
+    form.scrollIntoView({ block: "end", behavior: "smooth" });
+    speak(bubble);
+  }
+
+  function finish(html) {
+    done = true;
+    clearTimeout(tickId);
+    form.hidden = true;
+    panel.hidden = true;
+    outcomeBox.innerHTML = html;
+    outcomeBox.hidden = false;
+    outcomeBox.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    if (area.value.trim().length < {{ min_chars }}) { area.focus(); return; }
-    send();
+    send(false);
   });
-  tick();
+
+  revealReplay(chat);
+  count();
+  startTimer(parseInt(form.dataset.remaining, 10) || 0);
+  if (!busy) speak(lastQuestion());
 })();
 </script>
 {% endblock %}

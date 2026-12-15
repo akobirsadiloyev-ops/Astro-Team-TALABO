@@ -1,0 +1,23 @@
+{% comment %}
+Javob bahosi pufakchasi. t: turn_data.
+kind: ai (AI baholadi), rule (vaqt yoki uzunlik uchun kod 0 qo'ydi), unscored (AI baholay olmadi, ball yo'q).
+{% endcomment %}
+{% if t.kind == "ai" %}
+  <div class="ai-msg ai-msg-score{% if t.score <= 1 %} iv-score-low{% elif t.score <= 3 %} iv-score-mid{% endif %}" data-score="{{ t.score }}">
+    <span class="ai-msg-meta">AI bahosi</span>
+    <p class="text-2xl font-extrabold tabular-nums leading-none">{{ t.score }}<span class="text-base font-bold text-navy/50">/5</span></p>
+    <p class="mt-1.5">{{ t.comment }}</p>
+  </div>
+{% elif t.kind == "rule" %}
+  <div class="ai-msg iv-msg-rule" data-score="0">
+    <span class="ai-msg-meta">Tizim</span>
+    <p class="text-2xl font-extrabold tabular-nums leading-none">0<span class="text-base font-bold text-navy/50">/5</span></p>
+    <p class="mt-1.5">{{ t.comment }}</p>
+  </div>
+{% elif t.kind == "unscored" %}
+  <div class="ai-msg iv-msg-none" data-score="">
+    <span class="ai-msg-meta">AI</span>
+    <p class="font-semibold">AI bu javobni baholay olmadi.</p>
+    <p class="mt-1 text-sm text-navy/60">Ball qo'yilmadi.</p>
+  </div>
+{% endif %}

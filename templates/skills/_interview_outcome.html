@@ -1,0 +1,23 @@
+{% comment %}
+AI suhbat yakuni. o: services.interview_outcome(). result_url bo'lsa «Natijani ko'rish» tugmasi chiqadi.
+S, ishonch balliga ulushi va daraja qoidasini kod hisoblaydi, AI emas.
+{% endcomment %}
+<section class="iv-outcome rounded-card bg-white border border-navy/10 p-5 shadow-sm" data-outcome data-rule="{{ o.rule }}">
+  <div class="flex items-center justify-between gap-3">
+    <h2 class="font-semibold">AI suhbat bali</h2>
+    <span class="ai-badge">AI suhbat</span>
+  </div>
+  <p class="mt-3 text-4xl font-extrabold tabular-nums leading-none">S = {% if o.s is None %}—{% else %}{{ o.s }}{% endif %}<span class="text-xl font-bold text-navy/45">/{{ o.s_max }}</span></p>
+  <p class="mt-1.5 text-sm text-navy/65">{% if o.s is None %}{{ o.s_text }}{% else %}Javoblar bahosi: {{ o.s_text }}{% endif %}</p>
+
+  <div class="mt-4 rounded-xl bg-page p-3 text-sm">
+    <p class="flex items-center justify-between gap-3"><span>Ishonch balliga: 5 × S</span><span class="font-extrabold tabular-nums">+{{ o.trust.interview }}</span></p>
+    <p class="mt-2 font-mono text-xs text-navy/60 break-words">{{ o.trust_text }}</p>
+  </div>
+
+  <p class="iv-rule mt-3 rounded-xl px-3 py-2.5 text-sm font-medium iv-rule-{{ o.rule }}">{{ o.rule_text }}</p>
+
+  {% if result_url %}
+    <a href="{{ result_url }}" class="btn btn-primary w-full mt-4">Natijani ko'rish</a>
+  {% endif %}
+</section>

@@ -190,6 +190,15 @@ def parse_answer(question, post):
     return post.get("value", "").strip()[:32]
 
 
+# AI suhbat izohlari. Javob berilgan savolda izoh hech qachon bo'sh bo'lmaydi: bo'sh izoh = javob kutilmoqda.
+# Kod qo'ygan 0 ball (vaqt yoki uzunlik) AI bahosidan shu matnlar orqali ajratiladi.
+TIMEOUT_COMMENT = "Vaqt tugadi: javob 0 ball."
+SHORT_COMMENT = "Javob juda qisqa: 0 ball."
+UNSCORED_COMMENT = "AI bu javobni baholay olmadi."
+NO_COMMENT = "AI izoh yozmadi."
+RULE_COMMENTS = {TIMEOUT_COMMENT, SHORT_COMMENT, "Vaqt tugadi yoki javob juda qisqa."}
+
+
 def start_interview(attempt, request=None):
     """Test tugadi, AI yoqilgan: 2 ta suhbat savoli yaratiladi, holat «interview»."""
     from ai import interview as ai_interview
@@ -198,36 +207,65 @@ def start_interview(attempt, request=None):
 
     if attempt.status != TestAttempt.STATUS_TEST:
         return attempt
-    for order, item in enumerate(ai_interview.pick_items(attempt), start=1):
-        InterviewTurn.objects.create(
-            attempt=attempt, order=order, question=ai_interview.make_question(item, request=request)
-        )
+    # Avval ikkala savol tuziladi, keyin yoziladi: 1-savolning 90 soniyasi 2-savolni kutib turgan paytda ketmaydi.
+    questions = [ai_interview.make_question(item, request=request) for item in ai_interview.pick_items(attempt)]
+    for order, question in enumerate(questions, start=1):
+        InterviewTurn.objects.create(attempt=attempt, order=order, question=question)
     attempt.status = TestAttempt.STATUS_INTERVIEW
     attempt.save(update_fields=["status"])
     AuditLog.record(actor(attempt.student), "AI suhbat boshlandi", f"urinish #{attempt.pk}")
     return attempt
 
 
-def answer_turn(turn, answer, request=None, now=None):
-    """Javob baholanadi. 90 soniyadan keyin kelgan javob 0 ball. AI ishlamasa ball None qoladi."""
+def current_turn(attempt):
+    """Javob kutilayotgan suhbat savoli yoki None (hammasiga javob berilgan)."""
+    return attempt.interview.filter(comment="").order_by("order").first()
+
+
+def turn_remaining(turn, now=None):
+    """Savolga qolgan soniya. Vaqtni server hisoblaydi."""
     from ai import interview as ai_interview
 
     now = now or timezone.now()
+    return max(0, ai_interview.SECONDS_PER_QUESTION - int((now - turn.created_at).total_seconds()))
+
+
+def answer_turn(turn, answer, request=None, now=None, timed_out=False):
+    """Javob baholanadi. 90 soniyadan keyin kelgan yoki juda qisqa javobga kod 0 ball qo'yadi.
+
+    AI ishlamasa ball None qoladi, soxta ball qo'yilmaydi. Bir savolga ikkinchi javob yozilmaydi.
+    timed_out: brauzer taymeri tugab o'zi yubordi. Ballga ta'sir qilmaydi, faqat qisqa javob izohini aniqlaydi.
+    """
+    from ai import interview as ai_interview
+
+    from .models import InterviewTurn
+
+    received = now or timezone.now()
+    answer = answer.strip()
     turn.answer = answer[: ai_interview.MAX_CHARS]
-    expired = (now - turn.created_at).total_seconds() > ai_interview.SECONDS_PER_QUESTION + scoring.TIME_GRACE_SECONDS
-    if expired or len(answer.strip()) < ai_interview.MIN_CHARS:
-        turn.score, turn.comment = 0, "Vaqt tugadi yoki javob juda qisqa."
+    expired = (received - turn.created_at).total_seconds() > ai_interview.SECONDS_PER_QUESTION + scoring.TIME_GRACE_SECONDS
+    if expired:
+        turn.score, turn.comment = 0, TIMEOUT_COMMENT
+    elif len(answer) < ai_interview.MIN_CHARS:
+        turn.score, turn.comment = 0, TIMEOUT_COMMENT if timed_out else SHORT_COMMENT
     else:
         items = ai_interview.pick_items(turn.attempt)
         context = items[turn.order - 1].question.text if len(items) >= turn.order else ""
         result = ai_interview.score_answer(turn.question, context, turn.answer, request=request)
         if result is None:
-            turn.score, turn.comment = None, "AI baholay olmadi."
+            turn.score, turn.comment = None, UNSCORED_COMMENT
         else:
-            turn.score, turn.comment = result["score"], result["comment"]
-    turn.save(update_fields=["answer", "score", "comment"])
-    # Keyingi savolning 90 soniyasi shu paytdan boshlanadi.
-    turn.attempt.interview.filter(order__gt=turn.order, comment="").update(created_at=now)
+            turn.score, turn.comment = result["score"], result["comment"] or NO_COMMENT
+    # Ikki marta bosilsa yoki ikki so'rov bir vaqtda kelsa, faqat birinchisi yoziladi.
+    saved = InterviewTurn.objects.filter(pk=turn.pk, comment="").update(
+        answer=turn.answer, score=turn.score, comment=turn.comment
+    )
+    if not saved:
+        turn.refresh_from_db()
+        return turn
+    # Keyingi savolning 90 soniyasi talaba uni ko'radigan paytdan, ya'ni baholash tugagach boshlanadi.
+    shown = now or timezone.now()
+    turn.attempt.interview.filter(order__gt=turn.order, comment="").update(created_at=shown)
     return turn
 
 
@@ -237,3 +275,78 @@ def finish_interview(attempt):
     scores = [t.score for t in turns]
     s = None if not turns or any(x is None for x in scores) else sum(scores)
     return finalize(attempt, interview_score=s)
+
+
+def turn_kind(turn):
+    """pending: javob kutilmoqda, ai: AI baholadi, rule: kod 0 qo'ydi (vaqt yoki uzunlik), unscored: AI baholay olmadi."""
+    if not turn.comment:
+        return "pending"
+    if turn.score is None:
+        return "unscored"
+    if turn.score == 0 and turn.comment in RULE_COMMENTS:
+        return "rule"
+    return "ai"
+
+
+def turn_data(turn):
+    return {
+        "order": turn.order,
+        "question": turn.question,
+        "answer": turn.answer,
+        "score": turn.score,
+        "comment": turn.comment,
+        "kind": turn_kind(turn),
+    }
+
+
+def interview_outcome(attempt):
+    """Suhbat yakuni: S, uning ishonch balliga ulushi va daraja qoidasi. Hammasini kod hisoblaydi.
+
+    Suhbat o'tkazilmagan bo'lsa None.
+    """
+    from ai import interview as ai_interview
+
+    turns = list(attempt.interview.all())
+    if not turns:
+        return None
+    skill = attempt.skill
+    s = attempt.interview_score
+    pass_score = scoring.INTERVIEW_PASS_SCORE
+    test_level = scoring.level_for_points(attempt.points)
+    test_label = skill.level_label(test_level) if test_level else None
+    level_label = skill.level_label(attempt.level) if attempt.level else "daraja yo'q"
+    trust = scoring.trust_parts(s, attempt.tab_exits, attempt.session_id is not None)
+
+    if s is None:
+        rule = "unscored"
+        missing = sum(1 for t in turns if t.score is None)
+        s_text = f"AI {'bitta' if missing == 1 else f'{missing} ta'} javobni baholay olmadi, shuning uchun S hisoblanmadi."
+        rule_text = "S yo'q: ishonch balliga 5 × S = 0 qo'shildi, daraja test bo'yicha qoldi"
+        rule_text += f" ({test_label})." if test_label else "."
+    else:
+        s_text = " + ".join(str(t.score) for t in turns) + f" = {s}"
+        if test_level is None:
+            rule = "no_level"
+            rule_text = "Testda daraja berilmadi, suhbat darajani o'zgartirmaydi."
+        elif s < pass_score:
+            rule = "dropped"
+            rule_text = f"S = {s}, bu {pass_score} dan past: daraja bir pog'ona tushdi, {test_label} → {level_label}."
+        else:
+            rule = "kept"
+            rule_text = f"S = {s}, bu {pass_score} dan past emas: daraja o'zgarmadi ({test_label}). AI darajani oshirmaydi."
+    return {
+        "turns": [turn_data(t) for t in turns],
+        "s": s,
+        "s_max": len(turns) * ai_interview.MAX_SCORE,
+        "s_text": s_text,
+        "pass_score": pass_score,
+        "trust": trust,
+        "trust_text": (
+            f"I = 5S + max(0, 20 − 10T) + 30N = {trust['interview']} + {trust['tabs']} + {trust['proctored']}"
+            f" = {trust['total']}"
+        ),
+        "test_level": test_label,
+        "level": level_label,
+        "rule": rule,
+        "rule_text": rule_text,
+    }

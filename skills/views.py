@@ -1,8 +1,8 @@
 from django.contrib import messages
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
 from django.urls import reverse
-from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from ai import client as ai_client
@@ -95,26 +95,69 @@ def finish_test(request, attempt):
 
 @role_required("student")
 def interview(request, student, attempt_id):
+    """AI suhbat chat ko'rinishida. JS bo'lsa javob interview_answer orqali ketadi, bo'lmasa shu forma POST qiladi."""
     # Faqat o'z urinishi: boshqa talaba uchun 404.
     attempt = get_object_or_404(TestAttempt.objects.select_related("skill"), pk=attempt_id, student=student)
     if attempt.status != TestAttempt.STATUS_INTERVIEW:
         return redirect("skills:result", attempt_id=attempt.pk)
-    turns = list(attempt.interview.all())
-    turn = next((t for t in turns if not t.comment), None)
+    turn = services.current_turn(attempt)
     if turn is not None and request.method == "POST" and request.POST.get("order") == str(turn.order):
-        services.answer_turn(turn, request.POST.get("answer", "").strip(), request=request)
+        services.answer_turn(
+            turn, request.POST.get("answer", ""), request=request, timed_out=request.POST.get("timeout") == "1"
+        )
         return redirect("skills:interview", attempt_id=attempt.pk)
     if turn is None:
         services.finish_interview(attempt)
         return redirect("skills:result", attempt_id=attempt.pk)
-    remaining = max(0, ai_interview.SECONDS_PER_QUESTION - int((timezone.now() - turn.created_at).total_seconds()))
+    turns = list(attempt.interview.all())
     return render(
         request,
         "skills/interview.html",
-        {"attempt": attempt, "skill": attempt.skill, "turn": turn, "total": len(turns), "remaining": remaining,
-         "seconds": ai_interview.SECONDS_PER_QUESTION, "min_chars": ai_interview.MIN_CHARS,
-         "max_chars": ai_interview.MAX_CHARS},
+        {"attempt": attempt, "skill": attempt.skill, "turn": services.turn_data(turn), "total": len(turns),
+         "history": [services.turn_data(t) for t in turns if t.order < turn.order],
+         "remaining": services.turn_remaining(turn), "seconds": ai_interview.SECONDS_PER_QUESTION,
+         "min_chars": ai_interview.MIN_CHARS, "max_chars": ai_interview.MAX_CHARS},
     )
+
+
+@require_POST
+@role_required("student")
+def interview_answer(request, student, attempt_id):
+    """Chat uchun JSON: javobni oladi, bahosini va keyingi savolni yoki suhbat yakunini qaytaradi.
+
+    Qoidalar forma bilan bir xil: tartib tekshiruvi, server vaqti, 30–300 belgi, ballni kod yig'adi.
+    """
+    attempt = get_object_or_404(TestAttempt.objects.select_related("skill"), pk=attempt_id, student=student)
+    result_url = reverse("skills:result", kwargs={"attempt_id": attempt.pk})
+    if attempt.status != TestAttempt.STATUS_INTERVIEW:
+        return JsonResponse(
+            {"ok": False, "error": "finished", "message": "Suhbat allaqachon tugagan.", "result_url": result_url},
+            status=409,
+        )
+    turn = services.current_turn(attempt)
+    if turn is None or request.POST.get("order") != str(turn.order):
+        # Eski sahifadan yoki ikkinchi marta yuborilgan javob hisobga olinmaydi.
+        return JsonResponse(
+            {"ok": False, "error": "stale", "message": "Bu savolga javob allaqachon qabul qilingan.", "reload": True},
+            status=409,
+        )
+    turn = services.answer_turn(
+        turn, request.POST.get("answer", ""), request=request, timed_out=request.POST.get("timeout") == "1"
+    )
+    data = {"ok": True, "turn": services.turn_data(turn), "next": None, "outcome": None, "result_url": result_url}
+    # Talaba javobi pufakchasini JS darhol chizadi, server faqat baho pufakchasini qaytaradi.
+    data["score_html"] = render_to_string("skills/_interview_score.html", {"t": data["turn"]}, request=request)
+    following = services.current_turn(attempt)
+    if following is not None:
+        data["next"] = {**services.turn_data(following), "remaining": services.turn_remaining(following)}
+        data["next_html"] = render_to_string("skills/_interview_question.html", {"t": data["next"]}, request=request)
+    else:
+        attempt = services.finish_interview(attempt)
+        data["outcome"] = services.interview_outcome(attempt)
+        data["outcome_html"] = render_to_string(
+            "skills/_interview_outcome.html", {"o": data["outcome"], "result_url": result_url}, request=request
+        )
+    return JsonResponse(data)
 
 
 @require_POST
@@ -170,5 +213,6 @@ def result(request, student, attempt_id):
             "thresholds": thresholds,
             "trust": scoring.trust_parts(attempt.interview_score, attempt.tab_exits, attempt.session_id is not None),
             "max_points": scoring.MAX_POINTS,
+            "interview": services.interview_outcome(attempt),
         },
     )

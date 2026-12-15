@@ -7,6 +7,7 @@ AI ishlamasa savollar bankdagi followup matnidan olinadi, ball esa to'qilmaydi (
 from . import client
 
 QUESTION_COUNT = 2
+MAX_SCORE = 5
 MIN_CHARS = 30
 MAX_CHARS = 300
 SECONDS_PER_QUESTION = 90
@@ -52,7 +53,7 @@ def make_question(item, request=None):
 
 def _validate_score(data):
     score = data.get("score")
-    if isinstance(score, bool) or not isinstance(score, int) or not 0 <= score <= 5:
+    if isinstance(score, bool) or not isinstance(score, int) or not 0 <= score <= MAX_SCORE:
         raise ValueError("ball 0..5 butun son emas")
     return {"score": score, "comment": str(data.get("comment", "")).strip()[:300]}
 

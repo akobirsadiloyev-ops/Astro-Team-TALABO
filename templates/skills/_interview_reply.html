@@ -1,0 +1,6 @@
+{% comment %}Talaba javobi va uning bahosi. t: turn_data.{% endcomment %}
+<div class="ai-msg ai-msg-me">
+  <span class="ai-msg-meta">Siz</span>
+  {% if t.answer %}<p class="whitespace-pre-line break-words">{{ t.answer }}</p>{% else %}<p class="italic opacity-80">Javob yo'q</p>{% endif %}
+</div>
+{% include "skills/_interview_score.html" %}

@@ -1,0 +1,8 @@
+{% comment %}AI suhbat savoli (chat pufakchasi). t: turn_data. readonly: natija sahifasida tinglash tugmasi chiqmaydi.{% endcomment %}
+<div class="ai-msg ai-msg-ai" data-question data-order="{{ t.order }}">
+  <span class="ai-msg-meta">AI · {{ t.order }}-savol</span>
+  <p class="text-navy" data-question-text>{{ t.question }}</p>
+  {% if not readonly %}
+    <button type="button" class="iv-replay" data-replay hidden><span aria-hidden="true">🔊</span> Qayta tinglash</button>
+  {% endif %}
+</div>

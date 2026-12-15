@@ -108,6 +108,15 @@ class TestAttempt(models.Model):
     def __str__(self):
         return f"{self.student} · {self.skill} · {self.get_status_display()}"
 
+    @property
+    def interview_note(self):
+        """S yo'q bo'lsa nega: AI ulanmagani uchun suhbat o'tkazilmagan yoki AI javobni baholay olmagan."""
+        if self.interview_score is not None or self.status != self.STATUS_FINISHED:
+            return ""
+        if self.interview.exists():
+            return "AI suhbat baholanmadi: AI javob bermadi"
+        return "AI suhbat o'tkazilmadi: AI ulanmagan"
+
 
 class AttemptQuestion(models.Model):
     attempt = models.ForeignKey(TestAttempt, verbose_name="urinish", on_delete=models.CASCADE, related_name="items")

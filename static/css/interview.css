@@ -1,0 +1,32 @@
+/* AI suhbat (chat) va natija sahifasidagi suhbat bloki.
+   Umumiy pufakchalar ai.css da (.ai-msg, .ai-msg-ai, .ai-msg-me, .ai-msg-score). Bu yerda faqat suhbatga xos qism. */
+
+.iv-replay {
+  display: inline-flex; align-items: center; gap: .35rem;
+  min-height: 44px; margin-top: .4rem; padding: .25rem .75rem; border-radius: 999px;
+  font-size: .85rem; font-weight: 600; color: var(--teal);
+  background: rgba(31, 122, 115, .08); border: 1px solid rgba(31, 122, 115, .18);
+  transition: background var(--dur-fast);
+}
+.iv-replay:hover { background: rgba(31, 122, 115, .14); }
+.iv-replay:focus-visible { outline: 3px solid var(--glow-teal); outline-offset: 2px; }
+.iv-replay.is-speaking { color: #fff; background: var(--teal); border-color: var(--teal); }
+.iv-replay[hidden] { display: none; }
+
+/* AI bahosi: 4–5 yashil (ai.css), 2–3 sariq, 0–1 qizil. */
+.ai-msg-score.iv-score-mid { background: rgba(245, 166, 35, .12); border-color: rgba(245, 166, 35, .45); }
+.ai-msg-score.iv-score-low { background: rgba(255, 107, 91, .10); border-color: rgba(255, 107, 91, .40); }
+/* Kod qo'ygan 0 ball (vaqt yoki uzunlik) va AI baholay olmagan javob */
+.iv-msg-rule { align-self: flex-start; background: rgba(255, 107, 91, .08); border: 1px dashed rgba(255, 107, 91, .5); border-bottom-left-radius: 6px; }
+.iv-msg-none { align-self: flex-start; background: #fff; border: 1px dashed rgba(14, 39, 56, .3); border-bottom-left-radius: 6px; }
+
+.iv-rule-kept { background: rgba(43, 182, 115, .12); }
+.iv-rule-dropped { background: rgba(255, 107, 91, .12); }
+.iv-rule-unscored, .iv-rule-no_level { background: var(--page); }
+
+.iv-answer { resize: vertical; min-height: 6.5rem; }
+.iv-answer.is-listening { border-color: var(--coral); box-shadow: 0 0 0 3px rgba(255, 107, 91, .15); }
+.iv-error { align-self: stretch; }
+
+.iv-outcome { animation: ai-in var(--dur) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .iv-outcome { animation: none; } }

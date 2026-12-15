@@ -2,7 +2,7 @@
 {% load talabo static %}
 
 {% block title %}{{ skill.name }} natijasi · TALABO{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/results.css' %}">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/results.css' %}"><link rel="stylesheet" href="{% static 'css/interview.css' %}">{% endblock %}
 
 {% block header_right %}
   <a href="{% url 'accounts:student_profile' %}" class="text-sm font-semibold text-teal hover:underline min-h-[44px] inline-flex items-center">Profil</a>
@@ -46,7 +46,9 @@
         <span class="inline-flex items-center gap-1 rounded-full bg-white/15 text-xs font-semibold px-2.5 py-1">Online</span>
       {% endif %}
       {% if attempt.interview_score is None %}
-        <span class="inline-flex items-center gap-1 rounded-full bg-white/10 text-white/60 text-xs font-semibold px-2.5 py-1">AI suhbat: keyingi bosqich</span>
+        <span class="inline-flex items-center gap-1 rounded-full bg-white/10 text-white/60 text-xs font-semibold px-2.5 py-1">{{ attempt.interview_note }}</span>
+      {% else %}
+        <span class="inline-flex items-center gap-1 rounded-full bg-white/15 text-xs font-semibold px-2.5 py-1">AI suhbat: S = {{ attempt.interview_score }}</span>
       {% endif %}
     </div>
   </section>
@@ -63,7 +65,7 @@
       </div>
       <ul class="w-full flex-1 min-w-0 space-y-2 text-sm">
         <li class="calc-row">
-          <span class="min-w-0">AI suhbat: 5 × S{% if attempt.interview_score is None %} <span class="text-navy/50">(keyingi bosqich, S = 0)</span>{% else %} <span class="text-navy/50">(S = {{ attempt.interview_score }})</span>{% endif %}</span>
+          <span class="min-w-0">AI suhbat: 5 × S{% if attempt.interview_score is None %} <span class="text-navy/50">({% if interview %}baholanmadi{% else %}o'tkazilmadi{% endif %}, S = 0)</span>{% else %} <span class="text-navy/50">(S = {{ attempt.interview_score }})</span>{% endif %}</span>
           <span class="calc-row__val">{{ trust.interview }}</span>
         </li>
         <li class="calc-row">
@@ -79,6 +81,20 @@
     <p class="mt-4 text-xs text-navy/55 font-mono">I = 5S + max(0, 20 − 10T) + 30N = {{ trust.interview }} + {{ trust.tabs }} + {{ trust.proctored }} = {{ trust.total }}</p>
     <p class="mt-1 text-xs text-navy/55">OTM nazoratisiz ishonch balli 70 dan oshmaydi.</p>
   </section>
+
+  {% if interview %}
+    <section id="ai-suhbat" class="mt-4 rounded-card bg-white border border-navy/10 p-5 anim-fade-up anim-delay-2">
+      <h2 class="font-semibold">AI suhbat</h2>
+      <p class="mt-1 text-sm text-navy/60">Testdan keyin {{ interview.turns|length }} ta savol, har javobga 0–5 ball. S, daraja va ishonch ballini kod hisoblaydi.</p>
+      <div class="ai-chat mt-4">
+        {% for t in interview.turns %}
+          {% include "skills/_interview_question.html" with readonly=True %}
+          {% include "skills/_interview_reply.html" %}
+        {% endfor %}
+      </div>
+      <div class="mt-4">{% include "skills/_interview_outcome.html" with o=interview %}</div>
+    </section>
+  {% endif %}
 
   <section class="mt-4 rounded-card bg-white border border-navy/10 p-5 anim-fade-up anim-delay-2">
     <h2 class="font-semibold">Ball qanday chiqdi</h2>

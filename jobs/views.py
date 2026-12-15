@@ -7,6 +7,7 @@ from accounts.session import role_required
 from proctoring.models import AuditLog
 from skills.models import Skill
 
+from ai.client import is_enabled as ai_enabled
 from ai.vacancy import extract_vacancy
 
 from .forms import CONDITIONS, MAX_QUESTIONS, MAX_REQUIREMENTS, VacancyForm, parse_questions, parse_requirements
@@ -75,19 +76,29 @@ def vacancy_new(request, employer):
     )
 
 
-AI_FAILED = "AI hozir ishlamayapti. Formani o'zingiz to'ldiring."
+AI_OFF = "AI ulanmagan: formani o'zingiz to'ldiring."
+AI_FAILED = "AI hozir javob bermadi. Formani o'zingiz to'ldiring."
+AI_EMPTY = "Avval vakansiyani yozing yoki ayting."
 
 
 @require_POST
 @role_required("employer")
 def vacancy_ai(request, employer):
-    """Erkin matn (yoki ovoz) → forma maydonlari. Inson keyin tahrirlaydi."""
+    """Erkin matn (yoki ovoz) → forma maydonlari. Inson keyin tekshiradi va joylaydi.
+
+    Kalit yo'q yoki AI javob bermasa ochiq aytiladi, forma soxta ma'lumot bilan to'ldirilmaydi.
+    """
+    text = request.POST.get("raw_text", "").strip()
+    if not text:
+        return JsonResponse({"ok": False, "reason": "empty", "message": AI_EMPTY})
+    if not ai_enabled():
+        return JsonResponse({"ok": False, "reason": "off", "message": AI_OFF})
     try:
-        data = extract_vacancy(request.POST.get("raw_text", ""), request=request)
+        data = extract_vacancy(text, request=request)
     except Exception:  # noqa: BLE001 — bu endpoint hech qachon 500 qaytarmaydi
         data = None
     if data is None:
-        return JsonResponse({"ok": False, "message": AI_FAILED})
+        return JsonResponse({"ok": False, "reason": "failed", "message": AI_FAILED})
     return JsonResponse({"ok": True, **data})
 
 

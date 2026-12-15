@@ -1,0 +1,18 @@
+{% if plans %}
+  <section class="mt-6 anim-fade-up">
+    <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-navy/60">O'quv rejalarim</h2>
+    <ul class="space-y-2.5">
+      {% for p in plans %}
+        <li>
+          <a href="{% url 'learning:plan' p.plan.pk %}" class="st-test">
+            <span class="min-w-0">
+              <span class="block font-semibold truncate">{{ p.plan.title }}</span>
+              <span class="block text-sm text-navy/60">{{ p.plan.done }}/{{ p.plan.total }} dars{% if p.plan.is_template %} · shablon reja{% endif %}{% if p.certificate %} · <span class="text-ok font-semibold">✓ sertifikat</span>{% endif %}</span>
+            </span>
+            <span class="st-go">Ochish →</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}

@@ -10,6 +10,7 @@ urlpatterns = [
     path("", include("accounts.urls")),
     path("t/", include("skills.urls")),
     path("t/", include("jobs.student_urls")),
+    path("t/", include("learning.urls")),
     path("b/", include("jobs.urls")),
     path("otm/", include("proctoring.urls")),
     path("", include("feedback.urls")),

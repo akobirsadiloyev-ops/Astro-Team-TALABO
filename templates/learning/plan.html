@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ plan.title }} · TALABO{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/learning.css' %}">{% endblock %}
+
+{% block header_right %}
+  <a href="{% url 'accounts:student_profile' %}" class="text-sm font-semibold text-teal hover:underline min-h-[44px] inline-flex items-center">Profil</a>
+{% endblock %}
+
+{% block content %}
+<section class="hero rounded-card p-5 anim-fade-up">
+  <div class="flex flex-wrap items-center gap-2">
+    {% if plan.is_template %}
+      <span class="inline-flex items-center rounded-full bg-white/15 px-2.5 py-1 text-xs font-bold">Tayyor shablon reja · AI tuzmagan</span>
+    {% else %}
+      <span class="ai-badge !bg-white/15 !text-white">AI reja</span>
+    {% endif %}
+    <span class="text-xs text-white/60">{{ plan.created_at|date:"d.m.Y" }}</span>
+  </div>
+  <h1 class="mt-2">{{ plan.title }}</h1>
+  <p class="mt-1 text-sm text-white/70">{{ plan.skill.name }}: {{ plan.from_label }} → {{ plan.to_label }}{% if plan.vacancy %} · {{ plan.vacancy.title }}{% endif %}</p>
+  <div class="mt-4">
+    <div class="flex justify-between text-xs text-white/70"><span>Darslar</span><span class="font-semibold text-white">{{ done }}/{{ total }}</span></div>
+    <div class="mt-1.5 h-2 rounded-full bg-white/15 overflow-hidden" role="progressbar" aria-label="Tugatilgan darslar" aria-valuenow="{{ done }}" aria-valuemin="0" aria-valuemax="{{ total }}">
+      <span class="block h-full rounded-full bg-ok" style="width: {% widthratio done total 100 %}%"></span>
+    </div>
+  </div>
+</section>
+
+{% if certificate %}
+  <a href="{% url 'learning:certificate' certificate.certificate_id %}" class="mt-4 flex items-center justify-between gap-3 rounded-card border-2 border-ok bg-white p-4 anim-fade-up">
+    <span class="min-w-0"><span class="block font-semibold"><span class="text-ok">✓</span> Modul sertifikati</span><span class="block text-sm text-navy/60">Mini dars {{ certificate.score }}% bilan o'tildi</span></span>
+    <span class="font-semibold text-teal whitespace-nowrap">Ochish →</span>
+  </a>
+{% endif %}
+
+<div class="mt-4 space-y-4">
+  {% for week in weeks %}
+    <section class="rounded-card bg-white border border-navy/10 p-4 ln-week anim-fade-up">
+      <p class="text-xs font-semibold uppercase tracking-wider text-navy/55">{{ week.week }}-hafta</p>
+      <h2 class="font-semibold">{{ week.topic }}</h2>
+      <ul class="mt-3 space-y-2">
+        {% for l in week.lessons %}
+          <li>
+            {% if l.state == "soon" %}
+              <div class="ln-lesson is-soon">
+                <span class="flex items-center gap-3 min-w-0"><span class="ln-num is-soon">{{ forloop.counter }}</span><span class="min-w-0">{{ l.title }}</span></span>
+                <span class="text-xs font-semibold whitespace-nowrap">Tez kunda</span>
+              </div>
+            {% else %}
+              <a href="{% url 'learning:lesson' l.row.pk %}" class="ln-lesson">
+                <span class="flex items-center gap-3 min-w-0">
+                  <span class="ln-num {% if l.state == 'passed' %}is-done{% endif %}">{% if l.state == "passed" %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+                  <span class="min-w-0">
+                    <span class="block font-semibold">{{ l.title }}</span>
+                    <span class="block text-xs text-navy/55">{% if l.mini %}Mini dars · mashq 5 savol{% elif l.state == "generate" %}AI dars · ochilganda tayyorlanadi{% else %}AI dars · mashq 5 savol{% endif %}{% if l.row.score is not None %} · eng yaxshi natija {{ l.row.score }}%{% endif %}</span>
+                  </span>
+                </span>
+                <span class="font-semibold text-teal whitespace-nowrap">{% if l.state == "passed" %}Ko'rish{% elif l.row.score is not None %}Davom etish{% else %}Darsni boshlash{% endif %} →</span>
+              </a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+</div>
+
+<p class="mt-4 text-xs text-navy/55">Reja va darslar darajani oshirmaydi. Daraja faqat TALABO testidan chiqadi: online yoki OTM nazoratida.</p>
+{% if plan.skill.is_active %}
+  <a href="{% url 'skills:test' plan.skill.code %}" class="btn btn-ghost w-full mt-3">{{ plan.skill.name }} testiga o'tish</a>
+{% endif %}
+{% endblock %}

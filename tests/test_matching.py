@@ -81,7 +81,7 @@ class MatchingTest(TestCase):
 
     def test_electric_without_company_questions(self):
         vacancy = Vacancy.objects.get(title="Elektrik montajchi")
-        self.assertEqual(ranking(vacancy), [("Bekzod Ismoilov", 96), ("Jasur Nazarov", 88), ("Otabek Qodirov", 30)])
+        self.assertEqual(ranking(vacancy), [("Jasur Nazarov", 92), ("Bekzod Ismoilov", 85), ("Otabek Qodirov", 33)])
 
     def test_proctored_only_filter(self):
         vacancy = self.create_office_manager()

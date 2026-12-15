@@ -9,7 +9,7 @@ from django.utils import timezone
 
 from feedback.models import Feedback
 from integrations.demo import demo_data
-from jobs.models import Application, Vacancy, VacancyRequirement
+from jobs.models import Application, Vacancy, VacancyAnswer, VacancyQuestion, VacancyRequirement
 from learning.models import LearningPlan
 from proctoring.models import AuditLog, ProctorSession
 from skills.models import Skill, SkillResult, TestAttempt
@@ -84,6 +84,24 @@ def reset_demo():
                 for code, level in row["requirements"].items()
             ]
         )
+        questions = [
+            VacancyQuestion.objects.create(vacancy=vacancy, text=q["text"], rubric=q["rubric"], order=i)
+            for i, q in enumerate(row.get("questions", []), start=1)
+        ]
+        for app_row in row.get("applications", []):
+            student = Student.objects.get(external_id=app_row["student"])
+            application = Application.objects.create(student=student, vacancy=vacancy, conditions=app_row.get("conditions", {}))
+            scores = []
+            for question, ans in zip(questions, app_row["answers"]):
+                VacancyAnswer.objects.create(
+                    application=application, question=question, answer=ans["answer"],
+                    score=ans.get("score"), comment=ans.get("comment", ""),
+                )
+                if ans.get("score") is not None:
+                    scores.append(ans["score"])
+            if scores:
+                application.question_score = sum(scores) * 100 / (len(scores) * 5)
+                application.save(update_fields=["question_score"])
 
     # Demo nazoratchilarning ochiq seanslari yopiladi: keyingi hakam toza ekran ko'radi. Jurnal qoladi.
     demo_proctors = [row["external_id"] for row in data["proctors"]]

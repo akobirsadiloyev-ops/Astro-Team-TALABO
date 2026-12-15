@@ -17,6 +17,9 @@ SKILLS_WEIGHT = 60    # talab qilingan ko'nikmalardan nechtasi yetgani
 TRUST_WEIGHT = 30     # o'rtacha ishonch balli
 REGION_WEIGHT = 10    # viloyat mos yoki ish masofaviy
 TRUST_MAX = 100
+BASE_WEIGHT = Fraction(7, 10)       # M' = 0,7·M + 0,3·K: moslik foizi ulushi
+QUESTIONS_WEIGHT = Fraction(3, 10)  # korxona savollari natijasi (K) ulushi
+ANSWER_MAX = 5                      # bitta javob bahosi 0–5
 
 
 @dataclass
@@ -61,6 +64,9 @@ class Match:
     rows: list = field(default_factory=list)
     region_ok: bool = False
     is_remote: bool = False
+    has_questions: bool = False   # vakansiyada korxona savollari bormi
+    k_raw: object = None          # K aniq kasr (0–100) yoki None
+    application: object = None
 
     @property
     def n(self):
@@ -91,9 +97,29 @@ class Match:
         return REGION_WEIGHT * self.j
 
     @property
-    def raw(self):
-        """Aniq kasr (Fraction): 94,5 kabi chegaradagi qiymat float xatosi bilan 94 bo'lib qolmasin."""
+    def base_raw(self):
+        """M aniq kasr (Fraction): 94,5 kabi chegaradagi qiymat float xatosi bilan 94 bo'lib qolmasin."""
         return self.skills_part + self.trust_part + self.region_part
+
+    @property
+    def base_percent(self):
+        return round_half_up(self.base_raw)
+
+    @property
+    def pending(self):
+        """Savolli vakansiyada javobi hali baholanmagan nomzod: «Javob kutilmoqda»."""
+        return self.has_questions and self.k_raw is None
+
+    @property
+    def question_score(self):
+        return None if self.k_raw is None else round_half_up(self.k_raw)
+
+    @property
+    def raw(self):
+        """M' = 0,7·M + 0,3·K. Savolsiz vakansiyada yoki K yo'q bo'lsa M o'zi."""
+        if not self.has_questions or self.k_raw is None:
+            return self.base_raw
+        return BASE_WEIGHT * self.base_raw + QUESTIONS_WEIGHT * self.k_raw
 
     @property
     def percent(self):
@@ -120,6 +146,28 @@ def build_match(student, requirements, results_by_skill, vacancy):
     return Match(student=student, rows=rows, region_ok=same_region(student.region, vacancy.region), is_remote=vacancy.is_remote)
 
 
+def answers_k(application):
+    """K: baholangan javoblar o'rtachasi, 0–5 dan 0–100 ga. Baho yo'q bo'lsa None."""
+    scores = [a.score for a in application.answers.all() if a.score is not None]
+    if not scores:
+        return None
+    return Fraction(sum(scores) * TRUST_MAX, len(scores) * ANSWER_MAX)
+
+
+def attach_questions(matches, vacancy):
+    """Savolli vakansiyada har nomzodga arizasi va K biriktiriladi."""
+    if not vacancy.questions.exists():
+        return matches
+    from jobs.models import Application
+
+    apps = {a.student_id: a for a in Application.objects.filter(vacancy=vacancy).prefetch_related("answers")}
+    for m in matches:
+        m.has_questions = True
+        m.application = apps.get(m.student.pk)
+        m.k_raw = answers_k(m.application) if m.application else None
+    return matches
+
+
 def rank_candidates(vacancy, proctored_only=False):
     """Kamida bitta talab qilingan ko'nikmada natijasi bor nomzodlar, foiz bo'yicha kamayib.
 
@@ -137,5 +185,7 @@ def rank_candidates(vacancy, proctored_only=False):
     matches = [build_match(student, requirements, res, vacancy) for student, res in by_student.items()]
     if proctored_only:
         matches = [m for m in matches if m.all_proctored]
-    matches.sort(key=lambda m: (-m.raw, m.student.full_name))
+    attach_questions(matches, vacancy)
+    # Javob kutilayotganlar pastki guruhda.
+    matches.sort(key=lambda m: (m.pending, -m.raw, m.student.full_name))
     return matches

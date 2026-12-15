@@ -35,6 +35,10 @@
     {% if matches %}
       <ol class="space-y-3">
         {% for m in matches %}
+          {% ifchanged m.pending %}{% if m.pending %}</ol>
+      <h3 class="mt-6 mb-2 font-semibold text-navy/70">Javob kutilmoqda</h3>
+      <p class="mb-2 text-sm text-navy/60">Korxona savollariga javobi hali baholanmagan. Foiz faqat M.</p>
+      <ol class="space-y-3">{% endif %}{% endifchanged %}
           <li class="cand rounded-card overflow-hidden anim-fade-up {% if forloop.first %}cand--top{% else %}bg-white border border-navy/10{% endif %}">
             {% if forloop.first %}<div class="cand__ribbon"><span aria-hidden="true">★</span> 1-o'rin · eng mos nomzod</div>{% endif %}
             <div class="p-4 flex items-start gap-3 sm:gap-4">
@@ -75,8 +79,21 @@
                     </p>
                     <p class="pt-2 border-t border-navy/10 font-mono text-xs text-navy/70 break-words">
                       60 × {{ m.met }}/{{ m.n }} + 30 × {{ m.avg_trust|num }}/100 + 10 × {{ m.j }}
-                      = {{ m.skills_part|num }} + {{ m.trust_part|num }} + {{ m.region_part }} = <span class="font-bold text-navy">{{ m.percent }}%</span>
+                      = {{ m.skills_part|num }} + {{ m.trust_part|num }} + {{ m.region_part }} = <span class="font-bold text-navy">{% if m.has_questions %}M = {{ m.base_percent }}{% else %}{{ m.percent }}%{% endif %}</span>
                     </p>
+                    {% if m.has_questions %}
+                      {% if m.pending %}
+                        <p>Korxona savollari: javob kutilmoqda (K yo'q).</p>
+                      {% else %}
+                        <p>Korxona savollari: K = {{ m.question_score }}</p>
+                        <p class="font-mono text-xs text-navy/70 break-words">0,7 × M + 0,3 × K = 0,7 × {{ m.base_raw|num }} + 0,3 × {{ m.k_raw|num }} = <span class="font-bold text-navy">{{ m.percent }}%</span></p>
+                      {% endif %}
+                    {% endif %}
+                    {% if m.application and m.application.conditions %}
+                      <p class="pt-2 border-t border-navy/10"><span class="font-semibold">O'zi bildirgan:</span>
+                        {% for code, ready in m.application.conditions.items %}{{ code }}: {% if ready %}tayyor{% else %}tayyor emas{% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}
+                      </p>
+                    {% endif %}
                   </div>
                 </details>
               </div>

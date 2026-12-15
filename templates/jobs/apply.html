@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Ariza · {{ vacancy.title }} · TALABO{% endblock %}
+{% block content %}
+<h1 class="text-xl font-semibold">{{ vacancy.title }}</h1>
+<p class="text-sm opacity-70 mb-4">{{ vacancy.employer.name }}</p>
+{% for e in errors %}<p class="text-red-600 text-sm" role="alert">{{ e }}</p>{% endfor %}
+<form method="post">
+  {% csrf_token %}
+  {% if conditions %}
+  <h2 class="font-semibold mt-4 mb-2">Ish sharoiti</h2>
+  {% for c in conditions %}
+  <fieldset class="border rounded-lg p-3 mb-2">
+    <legend class="px-1">{{ c.label }}</legend>
+    <label class="mr-4"><input type="radio" name="cond_{{ c.code }}" value="1" required> Tayyorman</label>
+    <label><input type="radio" name="cond_{{ c.code }}" value="0"> Tayyor emasman</label>
+  </fieldset>
+  {% endfor %}
+  {% endif %}
+  {% if questions %}
+  <h2 class="font-semibold mt-4 mb-2">Korxona savollari</h2>
+  <p class="text-sm opacity-70 mb-2">Har bir javob {{ min_chars }}–{{ max_chars }} belgi. Nusxa qo'yish o'chirilgan. Vaqt: <span id="timer">{{ seconds }}</span> s</p>
+  {% for q in questions %}
+  <label class="block mb-3">
+    <span class="block mb-1">{{ q.text }}</span>
+    <textarea name="q_{{ q.pk }}" rows="4" minlength="{{ min_chars }}" maxlength="{{ max_chars }}" required
+      class="w-full border rounded-lg p-2" onpaste="event.preventDefault()" ondrop="event.preventDefault()"></textarea>
+  </label>
+  {% endfor %}
+  {% endif %}
+  <button type="submit" class="w-full mt-4 rounded-lg px-4 py-3 bg-black text-white font-semibold">Ariza yuborish</button>
+</form>
+{% endblock %}
+{% block scripts %}{% if questions %}
+<script>
+(function () {
+  var left = {{ seconds }}, el = document.getElementById("timer");
+  var t = setInterval(function () {
+    left -= 1; if (el) el.textContent = Math.max(left, 0);
+    if (left <= 0) { clearInterval(t); document.querySelectorAll("textarea").forEach(function (a) { a.readOnly = true; }); }
+  }, 1000);
+})();
+</script>
+{% endif %}{% endblock %}

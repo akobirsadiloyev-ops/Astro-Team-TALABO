@@ -43,7 +43,14 @@
     {"employer": "999000003", "title": "Buxgalter yordamchisi", "region": "Buxoro viloyati", "city": "Buxoro", "is_remote": false, "salary": 4500000,
      "requirements": {"excel": "B1", "1c": "A2"}},
     {"employer": "999000002", "title": "Elektrik montajchi", "region": "Buxoro viloyati", "city": "Buxoro", "is_remote": false, "salary": 6000000,
-     "conditions": ["height", "heavy"], "requirements": {"electric": 2}}
+     "conditions": ["height", "heavy"], "requirements": {"electric": 2},
+     "questions": [{"text": "Xonadonda kechqurun hamma asbob yoqilganda avtomat uzilib qolyapti. Nima qilasiz?",
+                    "rubric": "umumiy yuklamani hisoblash yoki o'lchash, sim kesimi va avtomat nominalini solishtirish, avtomatni shunchaki kattasiga almashtirmaslik"}],
+     "applications": [
+       {"student": "demo-jasur", "conditions": {"height": true, "heavy": true}, "answers": [{"answer": "Avval yoqilgan asboblarning umumiy quvvatini hisoblab, tokni o'lchayman. Sim kesimi va avtomat nominalini solishtiraman. Avtomatni shunchaki kattasiga almashtirmayman, kerak bo'lsa liniyani ajrataman.", "score": 5, "comment": "Yuklama, sim kesimi va avtomat nominali hisobga olingan."}]},
+       {"student": "demo-bekzod", "conditions": {"height": true, "heavy": true}, "answers": [{"answer": "Qaysi asboblar ko'p tok olishini tekshiraman, avtomat nominalini ko'raman va yuklamani ikki liniyaga bo'laman.", "score": 3, "comment": "Yuklama tekshirilgan, sim kesimi aytilmagan."}]},
+       {"student": "demo-otabek", "conditions": {"height": true, "heavy": false}, "answers": [{"answer": "Avtomatni kattaroq nominalga almashtiraman, keyin uzilmaydi. Kerak bo'lsa simlarni ham tekshiraman.", "score": 2, "comment": "Avtomatni kattasiga almashtirish xavfli."}]}
+     ]}
   ],
   "proctors": [
     {"external_id": "demo-proctor-bdu", "full_name": "Nodira Xasanova", "university": "Buxoro davlat universiteti"}

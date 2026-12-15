@@ -19,10 +19,12 @@
 {% else %}
   <section class="mt-3 rounded-card bg-navy text-white p-6">
     <div class="flex items-end justify-between gap-4">
-      <div>
-        <p class="text-sm text-white/70">Daraja</p>
+      <div class="flex items-center gap-4">
         {% if attempt.level %}
-          <h1 class="!text-4xl sm:!text-5xl !font-extrabold mt-1 whitespace-nowrap">{{ skill|level_label:attempt.level }}</h1>
+          <span class="shrink-0 min-w-[88px] h-[88px] px-3 rounded-2xl bg-ok text-navy flex items-center justify-center">
+            <h1 class="!text-4xl !font-extrabold whitespace-nowrap">{{ skill|level_label:attempt.level }}</h1>
+          </span>
+          <p class="text-sm text-white/70">Daraja</p>
         {% else %}
           <h1 class="mt-1">Daraja berilmadi</h1>
         {% endif %}
@@ -76,7 +78,10 @@
       <h2 class="font-semibold">Ishonch balli</h2>
       <span class="text-2xl font-bold">{{ trust.total }}<span class="text-sm text-navy/50">/100</span></span>
     </div>
-    <p class="mt-1 text-xs text-navy/55 font-mono">I = 5S + max(0, 20 − 10T) + 30N</p>
+    <div class="mt-3 h-3 rounded-full bg-page overflow-hidden" role="progressbar" aria-label="Ishonch balli" aria-valuenow="{{ trust.total }}" aria-valuemin="0" aria-valuemax="100">
+      <div class="h-full rounded-full {% if attempt.session_id %}bg-ok{% else %}bg-teal{% endif %}" style="width: {{ trust.total }}%"></div>
+    </div>
+    <p class="mt-3 text-xs text-navy/55 font-mono">I = 5S + max(0, 20 − 10T) + 30N</p>
     <ul class="mt-3 space-y-2 text-sm">
       <li class="flex justify-between gap-3">
         <span>AI suhbat: 5 × S{% if attempt.interview_score is None %} <span class="text-navy/50">(o'tkazilmagan, S = 0)</span>{% else %} <span class="text-navy/50">(S = {{ attempt.interview_score }})</span>{% endif %}</span>

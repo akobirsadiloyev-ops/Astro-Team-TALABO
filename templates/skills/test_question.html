@@ -3,6 +3,9 @@
 
 {% block title %}{{ skill.name }} testi · {{ item.order }}/{{ total }}{% endblock %}
 
+{% block bar_width %}max-w-xl{% endblock %}
+{% block main_width %}max-w-xl{% endblock %}
+
 {% block header_right %}
   <span class="text-sm font-semibold text-navy/70">{{ skill.name }} testi</span>
 {% endblock %}
@@ -10,15 +13,15 @@
 {% block content %}
 <div class="sticky top-0 z-10 -mx-4 px-4 pt-1 pb-3 bg-page">
   <div class="flex items-center justify-between">
-    <span class="text-sm font-semibold"><span class="text-xl">{{ item.order }}</span>/{{ total }}</span>
-    <span id="timer" class="font-mono text-xl font-bold tabular-nums" role="timer" aria-live="off" data-remaining="{{ remaining }}" data-limit="{{ question.time_limit }}">{{ remaining|mmss }}</span>
+    <span class="text-sm font-semibold text-navy/70"><span class="text-3xl font-extrabold text-navy">{{ item.order }}</span>/{{ total }}-savol</span>
+    <span id="timer" class="font-mono text-4xl sm:text-5xl font-extrabold tabular-nums" role="timer" aria-live="off" data-remaining="{{ remaining }}" data-limit="{{ question.time_limit }}">{{ remaining|mmss }}</span>
   </div>
   <div class="mt-2 flex gap-1" aria-hidden="true">
     {% for i in "x"|rjust:total|make_list %}
-      <span class="h-1.5 flex-1 rounded-full {% if forloop.counter < item.order %}bg-teal{% elif forloop.counter == item.order %}bg-amber{% else %}bg-navy/10{% endif %}"></span>
+      <span class="h-2 flex-1 rounded-full {% if forloop.counter < item.order %}bg-teal{% elif forloop.counter == item.order %}bg-amber{% else %}bg-navy/10{% endif %}"></span>
     {% endfor %}
   </div>
-  <div class="mt-2 h-1 rounded-full bg-navy/10 overflow-hidden" aria-hidden="true">
+  <div class="mt-2 h-1.5 rounded-full bg-navy/10 overflow-hidden" aria-hidden="true">
     <div id="timebar" class="h-full bg-teal transition-[width] duration-1000 ease-linear" style="width: 100%"></div>
   </div>
 </div>
@@ -33,7 +36,7 @@
   <input type="hidden" name="order" value="{{ item.order }}">
   <input type="hidden" name="timeout" id="timeout" value="0">
 
-  <h1 class="!text-xl !leading-snug">{{ question.text }}</h1>
+  <h1 class="!text-xl sm:!text-2xl !leading-snug">{{ question.text }}</h1>
 
   <div class="mt-4">
     {% include template_name %}

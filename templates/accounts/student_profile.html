@@ -68,14 +68,6 @@
           </span>
           <span class="font-semibold {% if t.in_progress %}text-navy{% else %}text-teal{% endif %} whitespace-nowrap">{% if t.in_progress %}Davom ettirish →{% else %}Boshlash →{% endif %}</span>
         </a>
-      {% else %}
-        <div class="flex items-center justify-between gap-3 rounded-card border border-dashed border-navy/20 bg-white/60 px-4 min-h-[60px] py-3">
-          <span>
-            <span class="block font-semibold">{{ t.skill.name }}</span>
-            <span class="block text-sm text-navy/60">Savol banki tayyorlanmoqda</span>
-          </span>
-          <span class="text-sm text-navy/40">Tez kunda</span>
-        </div>
       {% endif %}
     </li>
   {% endfor %}

@@ -59,5 +59,11 @@ body {
 .slot-marker.is-ready { box-shadow: 0 0 0 4px rgba(245, 166, 35, .55); }
 .slot-marker.is-filled { background: var(--teal); color: #fff; }
 
+/* OTM kodi: proyektordan o'qiladigan */
+.otm-code { font-size: clamp(48px, 13vw, 120px); letter-spacing: .08em; white-space: nowrap; }
+
+/* Test varianti: tanlangani aniq ko'rinsin */
+.pick input:checked + label { background: rgba(31, 122, 115, .08); }
+
 /* Tailwind preflight h1 ni tozalaydi, shuning uchun aniqroq selektor */
 body h1 { font-size: 24px; line-height: 1.25; font-weight: 700; }

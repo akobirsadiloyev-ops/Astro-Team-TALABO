@@ -32,22 +32,27 @@
     {% if matches %}
       <ol class="space-y-3">
         {% for m in matches %}
-          <li class="rounded-card bg-white border {% if forloop.first %}border-teal{% else %}border-navy/10{% endif %}">
+          <li class="rounded-card bg-white overflow-hidden {% if forloop.first %}border-2 border-teal shadow-lg{% else %}border border-navy/10{% endif %}">
+            {% if forloop.first %}<div class="bg-teal text-white text-xs font-bold uppercase tracking-wider px-4 py-1.5">1-o'rin · eng mos nomzod</div>{% endif %}
             <div class="p-4 flex items-start gap-3">
               <span class="w-8 h-8 shrink-0 rounded-full {% if forloop.first %}bg-teal text-white{% else %}bg-page{% endif %} font-bold flex items-center justify-center">{{ forloop.counter }}</span>
               <div class="flex-1 min-w-0">
                 <div class="flex items-start justify-between gap-3">
                   <div class="min-w-0">
-                    <p class="font-semibold truncate">{{ m.student.full_name }}</p>
+                    <p class="font-semibold truncate {% if forloop.first %}text-lg{% endif %}">{{ m.student.full_name }}</p>
                     <p class="text-xs text-navy/55">{{ m.student.region|default:"Viloyat ko'rsatilmagan" }}</p>
+                    {% if m.all_proctored %}<span class="mt-1 inline-flex items-center gap-1 rounded-full bg-ok text-white text-xs font-bold px-2.5 py-0.5">✓ OTM nazoratida</span>{% endif %}
                   </div>
-                  <span class="text-2xl font-extrabold tabular-nums {% if m.percent >= 80 %}text-ok{% elif m.percent < 50 %}text-coral{% endif %}">{{ m.percent }}%</span>
+                  <span class="{% if forloop.first %}text-3xl{% else %}text-2xl{% endif %} font-extrabold tabular-nums {% if m.percent >= 80 %}text-ok{% elif m.percent < 50 %}text-coral{% endif %}">{{ m.percent }}%</span>
+                </div>
+                <div class="mt-2 h-2 rounded-full bg-page overflow-hidden" aria-hidden="true">
+                  <div class="h-full rounded-full {% if m.percent >= 80 %}bg-ok{% elif m.percent < 50 %}bg-coral{% else %}bg-amber{% endif %}" style="width: {{ m.percent }}%"></div>
                 </div>
                 <div class="mt-2 flex flex-wrap gap-1.5">
                   {% for row in m.rows %}
                     <span class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold {% if row.ok %}bg-ok/10{% else %}bg-coral/10{% endif %}">
                       <span class="{% if row.ok %}text-ok{% else %}text-coral{% endif %}">{% if row.ok %}✓{% else %}✕{% endif %}</span>
-                      {{ row.skill.name }} {{ row.level_label }}{% if row.result %} · {{ row.trust }}{% endif %}{% if row.proctored %} <span title="OTM nazoratida">(N)</span>{% endif %}
+                      {{ row.skill.name }} {{ row.level_label }}{% if row.result %} · {{ row.trust }}{% endif %}{% if row.proctored %} <span class="text-ok font-bold">· OTM</span>{% endif %}
                     </span>
                   {% endfor %}
                 </div>

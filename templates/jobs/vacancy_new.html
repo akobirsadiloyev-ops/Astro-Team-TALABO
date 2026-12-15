@@ -3,11 +3,7 @@
 {% block title %}Yangi vakansiya · TALABO{% endblock %}
 {% block bar_width %}max-w-6xl{% endblock %}
 {% block main_width %}max-w-6xl{% endblock %}
-{% block extra_css %}<style>
-  /* Ovoz qo'llanmasa mikrofon tugmasi yashirin qolsin (.ai-mic display'i [hidden] ni bosib ketmasin). */
-  .ai-mic[hidden] { display: none; }
-  .vac-ai textarea { resize: vertical; }
-</style>{% endblock %}
+{% block extra_css %}<style>.vac-ai textarea { resize: vertical; }</style>{% endblock %}
 
 {% block header_right %}
   {% include "accounts/_role_bar.html" with role_label="Ish beruvchi" role_name=employer.name logout_url="accounts:employer_logout" %}

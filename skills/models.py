@@ -184,3 +184,25 @@ class SkillResult(models.Model):
     @property
     def level_label(self):
         return self.skill.level_label(self.level)
+
+
+class FreeRetest(models.Model):
+    """Mini dars sertifikati ochgan bepul qayta test qaysi urinishda ishlatilgani.
+
+    learning.LessonProgress qatori (shu talaba va ko'nikma, certificate_id bor, natija ≥ 80) bitta bepul
+    qayta test ochadi. OneToOne: bitta sertifikat ikki marta ishlatilmaydi, bitta urinish ikki sertifikat olmaydi.
+    """
+
+    lesson = models.OneToOneField(
+        "learning.LessonProgress", verbose_name="dars natijasi", on_delete=models.CASCADE, related_name="free_retest"
+    )
+    attempt = models.OneToOneField(TestAttempt, verbose_name="urinish", on_delete=models.CASCADE, related_name="free_retest")
+    used_at = models.DateTimeField("ishlatilgan", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "bepul qayta test"
+        verbose_name_plural = "bepul qayta testlar"
+        ordering = ["-used_at"]
+
+    def __str__(self):
+        return f"{self.attempt} · sertifikat {self.lesson.certificate_id[:8]}"

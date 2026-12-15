@@ -87,6 +87,7 @@
 
   <section class="anim-fade-up anim-delay-2">
     <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-navy/60">Test topshirish</h2>
+    {% load retest %}{% free_retest_skills student as free_ids %}
     <ul class="space-y-2.5">
       {% for t in tests %}
         {% if t.ready or t.in_progress %}
@@ -97,6 +98,7 @@
                 <span class="min-w-0">
                   <span class="block font-semibold">{{ t.skill.name }}</span>
                   <span class="block text-sm {% if t.in_progress %}text-navy{% else %}text-navy/60{% endif %}">{% if t.in_progress %}Test davom etyapti{% else %}10 ta savol · {{ t.skill.get_scale_display }}{% endif %}</span>
+                  {% if t.skill.pk in free_ids and not t.in_progress %}<span class="mt-1 inline-flex items-center gap-1 rounded-full bg-ok/10 text-xs font-semibold px-2.5 py-1" data-free-retest><span class="text-ok">✓</span> Bepul qayta test ochildi</span>{% endif %}
                 </span>
               </span>
               <span class="st-go">{% if t.in_progress %}Davom ettirish →{% else %}Boshlash →{% endif %}</span>

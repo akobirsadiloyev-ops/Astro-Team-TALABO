@@ -295,18 +295,19 @@
   margin-top: 1rem;
   display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  max-width: 100%;
   gap: .55rem;
   min-height: 44px;
   font-size: .9rem;
   font-weight: 600;
   color: rgba(255, 255, 255, .85);
 }
-.h-ai-link > span:nth-child(2) { text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .3); text-underline-offset: 4px; }
+.h-ai-link > span:nth-child(2) { min-width: 0; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .3); text-underline-offset: 4px; }
 .h-ai-link:hover { color: #fff; }
 .h-ai-link:hover > span:nth-child(2) { text-decoration-color: var(--ok); }
 .h-ai-link:focus-visible { outline: 3px solid var(--glow-ok); outline-offset: 3px; border-radius: 8px; }
-.h-hero .ai-badge { color: #8FE6BE; background: rgba(43, 182, 115, .16); }
+.h-hero .ai-badge { flex-shrink: 0; color: #8FE6BE; background: rgba(43, 182, 115, .16); }
 
 /* ---------- AI vitrina ---------- */
 .h-ai { scroll-margin-top: 80px; }

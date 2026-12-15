@@ -29,6 +29,7 @@
     };
   </script>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block extra_css %}{% endblock %}
 </head>
 <body class="bg-page text-navy font-sans antialiased min-h-screen flex flex-col">
   {% if demo_mode %}

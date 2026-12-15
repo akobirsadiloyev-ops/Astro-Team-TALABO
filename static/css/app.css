@@ -1,11 +1,35 @@
 /* Tailwind CDN ustiga kichik qo'shimchalar. Ranglar TZ «Dizayn» bo'limidan. */
 :root {
+  /* Ranglar (TZ «Dizayn») */
   --navy: #0E2738;
+  --navy-2: #12364A;
   --teal: #1F7A73;
+  --teal-2: #24897F;
   --ok: #2BB673;
   --amber: #F5A623;
   --coral: #FF6B5B;
   --page: #F4F7F8;
+  --ink-soft: rgba(14, 39, 56, .65);
+  --line: rgba(14, 39, 56, .10);
+  --glow-teal: rgba(31, 122, 115, .45);
+  --glow-ok: rgba(43, 182, 115, .30);
+
+  /* Soya */
+  --shadow-sm: 0 1px 2px rgba(14, 39, 56, .05), 0 2px 8px -4px rgba(14, 39, 56, .12);
+  --shadow-md: 0 1px 2px rgba(14, 39, 56, .04), 0 12px 32px -20px rgba(14, 39, 56, .35);
+  --shadow-lg: 0 24px 60px -28px rgba(14, 39, 56, .55);
+  --shadow-glow: 0 0 0 1px rgba(43, 182, 115, .35), 0 18px 48px -18px rgba(43, 182, 115, .55);
+
+  /* Shakl */
+  --radius-card: 16px;
+  --radius-lg: 24px;
+
+  /* Animatsiya: qisqa */
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --dur-fast: 150ms;
+  --dur: 280ms;
+  --dur-slow: 900ms;
 }
 
 body {
@@ -105,3 +129,24 @@ body {
 
 /* Tailwind preflight h1 ni tozalaydi, shuning uchun aniqroq selektor */
 body h1 { font-size: 24px; line-height: 1.25; font-weight: 700; }
+
+
+/* Umumiy animatsiyalar. Sahifa CSS'lari shu nomlardan foydalanadi. */
+@keyframes fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { 0% { transform: scale(.92); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(43, 182, 115, .45); } 100% { box-shadow: 0 0 0 14px rgba(43, 182, 115, 0); } }
+.anim-fade-up { animation: fade-up var(--dur-slow) var(--ease-out) both; }
+.anim-delay-1 { animation-delay: 80ms; }
+.anim-delay-2 { animation-delay: 160ms; }
+.anim-delay-3 { animation-delay: 240ms; }
+
+/* Harakatni kamaytirishni so'ragan foydalanuvchiga animatsiya yo'q */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

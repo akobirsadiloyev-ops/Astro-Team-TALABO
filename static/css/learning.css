@@ -1,0 +1,30 @@
+/* O'quv reja, mini dars va sertifikat */
+
+.ln-week { border-left: 4px solid var(--teal); }
+.ln-num { width: 2rem; height: 2rem; border-radius: 999px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: .85rem; background: rgba(31, 122, 115, .12); color: var(--teal); }
+.ln-num.is-done { background: var(--ok); color: #fff; }
+.ln-num.is-soon { background: var(--page); color: rgba(14, 39, 56, .45); }
+.ln-lesson { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 56px; padding: .6rem .75rem; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
+a.ln-lesson { transition: border-color var(--dur-fast), transform var(--dur-fast) var(--ease-out); }
+a.ln-lesson:hover { border-color: var(--teal); transform: translateY(-1px); }
+.ln-lesson.is-soon { background: var(--page); color: rgba(14, 39, 56, .55); }
+
+.ln-table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
+.ln-table th, .ln-table td { border: 1px solid rgba(14, 39, 56, .15); padding: .35rem .5rem; text-align: left; white-space: nowrap; }
+.ln-table thead th { background: var(--page); font-weight: 700; }
+.ln-table .ln-col { color: rgba(14, 39, 56, .45); font-weight: 600; text-align: center; background: var(--page); }
+.ln-table td.ln-sum { text-align: right; }
+.ln-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: rgba(14, 39, 56, .06); padding: .05rem .3rem; border-radius: 6px; }
+
+/* Sertifikat */
+.cert { position: relative; background: #fff; border: 2px solid var(--navy); border-radius: var(--radius-lg); padding: 2rem 1.5rem; text-align: center; box-shadow: var(--shadow-md); }
+.cert::before { content: ""; position: absolute; inset: 8px; border: 1px solid rgba(31, 122, 115, .35); border-radius: 18px; pointer-events: none; }
+.cert-id { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .04em; word-break: break-all; }
+
+@media print {
+  @page { margin: 14mm; }
+  body { background: #fff !important; }
+  body > div.bg-navy:first-child, .site-header, .no-print { display: none !important; }
+  main { max-width: none !important; padding: 0 !important; }
+  .cert { box-shadow: none; break-inside: avoid; }
+}

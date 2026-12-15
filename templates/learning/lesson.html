@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ info.title }} · TALABO{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/student.css' %}"><link rel="stylesheet" href="{% static 'css/learning.css' %}">{% endblock %}
+
+{% block header_right %}
+  <a href="{% url 'learning:plan' plan.pk %}" class="text-sm font-semibold text-teal hover:underline min-h-[44px] inline-flex items-center">Reja</a>
+{% endblock %}
+
+{% block content %}
+<a href="{% url 'learning:plan' plan.pk %}" class="text-sm text-navy/60 hover:text-navy">← {{ plan.title }}</a>
+<section class="hero rounded-card p-5 mt-3 anim-fade-up">
+  <p class="text-xs font-semibold uppercase tracking-wider text-white/60">{% if info.week %}{{ info.week }}-hafta · {{ info.topic }}{% else %}Dars{% endif %}</p>
+  <h1 class="mt-1">{{ info.title }}</h1>
+  <div class="mt-3 flex flex-wrap gap-2 text-xs">
+    {% if mini %}
+      <span class="inline-flex items-center rounded-full bg-white/15 px-2.5 py-1 font-bold">Mini dars</span>
+    {% elif progress.generated_at %}
+      <span class="ai-badge !bg-white/15 !text-white">AI yozgan dars</span>
+    {% endif %}
+    {% if progress.completed_at %}<span class="inline-flex items-center rounded-full bg-ok text-navy px-2.5 py-1 font-bold">✓ O'tildi · {{ progress.score }}%</span>{% endif %}
+  </div>
+</section>
+
+{% if state == "soon" %}
+  <section class="mt-4 rounded-card border border-dashed border-navy/20 bg-white/60 p-6 text-center">
+    <p class="font-semibold">Tez kunda</p>
+    <p class="mt-1 text-sm text-navy/60">AI ulanmagan: bu dars hali tayyor emas. Rejadagi 1-dars ochiq.</p>
+  </section>
+{% elif state == "generate" %}
+  <section class="mt-4 rounded-card border border-navy/10 bg-white p-6 text-center" data-lesson-generate="{% url 'learning:lesson_generate' progress.pk %}">
+    {% csrf_token %}
+    {% include "components/_ai_thinking.html" with id="lesson-thinking" text="AI dars tayyorlayapti… 15 soniyagacha" show=True %}
+    <p data-ai-msg class="mt-3 text-sm text-coral font-semibold" role="alert" hidden></p>
+    <button type="button" data-retry class="btn btn-ghost mt-3" hidden>Qayta urinish</button>
+    <noscript><p class="mt-3 text-sm text-navy/60">Darsni tayyorlash uchun brauzerda JavaScript yoqilishi kerak.</p></noscript>
+  </section>
+{% else %}
+  <article class="mt-4 rounded-card bg-white border border-navy/10 p-5 anim-fade-up anim-delay-1">
+    <h2 class="font-semibold">Tushuntirish</h2>
+    <div class="mt-2 space-y-3 text-[15px] leading-relaxed text-navy/85">
+      {% if mini %}
+        {% for p in paragraphs %}<p>{{ p }}</p>{% endfor %}
+      {% else %}
+        {{ progress.explanation|linebreaks }}
+      {% endif %}
+    </div>
+  </article>
+
+  {% if mini %}
+    <section class="mt-4 rounded-card bg-white border border-navy/10 p-5 anim-fade-up anim-delay-1">
+      <h2 class="font-semibold">Misol jadval: savdo</h2>
+      <p class="mt-1 text-sm text-navy/60">Ma'lumot 2–9-qatorlarda. Mashq shu jadval bo'yicha.</p>
+      <div class="mt-3 overflow-x-auto -mx-1 px-1">
+        <table class="ln-table">
+          <thead>
+            <tr><th class="ln-col"></th>{% for letter, name in columns %}<th class="ln-col">{{ letter }}</th>{% endfor %}</tr>
+            <tr><th class="ln-col">1</th>{% for letter, name in columns %}<th>{{ name }}</th>{% endfor %}</tr>
+          </thead>
+          <tbody>
+            {% for n, seller, city, item, amount in rows %}
+              <tr><td class="ln-col">{{ n }}</td><td>{{ seller }}</td><td>{{ city }}</td><td>{{ item }}</td><td class="ln-sum">{{ amount }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if result %}
+    <section id="natija" class="mt-4 rounded-card p-5 border-2 {% if result.passed %}border-ok bg-ok/10{% else %}border-coral/50 bg-coral/10{% endif %}" role="status">
+      <p class="text-lg font-bold">{% if result.passed %}<span class="text-ok">✓</span> Mashq o'tildi{% else %}<span class="text-coral">✕</span> Hali o'tilmadi{% endif %}</p>
+      <p class="mt-1">{{ result.total }} tadan {{ result.correct }} ta to'g'ri: <span class="font-bold">{{ result.percent }}%</span>. O'tish uchun {{ result.pass_percent }}% kerak.</p>
+      {% if result.wrong %}<p class="mt-1 text-sm text-navy/70">Qayta ko'ring: {% for n in result.wrong %}{{ n }}{% if not forloop.last %}, {% endif %}{% endfor %}-savol.</p>{% endif %}
+      <p class="mt-1 text-xs text-navy/55">Foizni kod hisobladi, AI emas.</p>
+    </section>
+  {% endif %}
+
+  {% if progress.certificate_id %}
+    <a href="{% url 'learning:certificate' progress.certificate_id %}" class="mt-4 btn btn-primary w-full">Modul sertifikatini ochish</a>
+  {% endif %}
+
+  <form method="post" action="{% url 'learning:lesson' progress.pk %}" class="mt-4 rounded-card bg-white border border-navy/10 p-5 anim-fade-up anim-delay-2">
+    {% csrf_token %}
+    <h2 class="font-semibold">Mashq: {{ questions|length }} ta savol</h2>
+    <p class="mt-1 text-sm text-navy/60">O'tish bali {{ pass_percent }}%{% if questions|length == 5 %}, ya'ni 5 tadan 4 ta{% endif %}. Javobni server tekshiradi.</p>
+    <ol class="mt-4 space-y-5">
+      {% for q in questions %}
+        <li>
+          <p class="font-semibold"><span class="text-navy/50">{{ q.number }}.</span> {% if mini %}<span class="ln-code">{{ q.text }}</span>{% else %}{{ q.text }}{% endif %}</p>
+          {% if q.type == "number" %}
+            <label class="sr-only" for="q{{ q.number }}">{{ q.number }}-savol javobi</label>
+            <input id="q{{ q.number }}" name="q{{ q.number }}" value="{{ q.value }}" inputmode="decimal" autocomplete="off" maxlength="32" placeholder="Son"
+                   class="mt-2 w-full rounded-xl border border-navy/20 bg-page px-4 h-12 text-lg font-semibold focus:outline-none focus:ring-2 focus:ring-teal">
+          {% else %}
+            <fieldset class="st-options mt-2 grid gap-2">
+              <legend class="sr-only">{{ q.number }}-savol variantlari</legend>
+              {% for opt in q.options %}
+                <div class="pick relative">
+                  <input type="radio" name="q{{ q.number }}" id="q{{ q.number }}-{{ forloop.counter0 }}" value="{{ forloop.counter0 }}"{% if q.value == forloop.counter0|stringformat:"s" %} checked{% endif %}>
+                  <label for="q{{ q.number }}-{{ forloop.counter0 }}" class="flex items-center gap-3 rounded-card border-2 border-navy/10 bg-white px-3 py-3 min-h-[52px]">
+                    <span class="st-letter" aria-hidden="true"></span>
+                    <span class="min-w-0 break-words {% if mini %}ln-code{% endif %}">{{ opt }}</span>
+                  </label>
+                </div>
+              {% endfor %}
+            </fieldset>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+    <button type="submit" class="btn btn-primary w-full mt-5">Mashqni tekshirish</button>
+  </form>
+
+  {% if next_row %}
+    <a href="{% url 'learning:lesson' next_row.pk %}" class="btn btn-ghost w-full mt-3">Keyingi dars →</a>
+  {% endif %}
+{% endif %}
+<p class="mt-4 text-xs text-navy/55">Dars darajani oshirmaydi. Daraja faqat TALABO testidan chiqadi.</p>
+{% endblock %}
+
+{% block scripts %}{% if state == "generate" %}<script src="{% static 'js/learning.js' %}" defer></script>{% endif %}{% endblock %}

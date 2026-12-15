@@ -1,6 +1,7 @@
 """seed/questions_*.json fayllarini savol bankiga yuklash.
 
-Excel fayli: level "A1".."B2", correct bitta son, type yozilmagan bo'lishi mumkin.
+Excel fayli: level "A1".."B2", correct bitta son, type va skill yozilmagan bo'lishi mumkin.
+skill yozilmagan bo'lsa fayl nomidan olinadi: questions_excel.json → excel.
 Elektrik fayli: level 1–4, correct ro'yxat, type har doim bor.
 Bazada ikkalasi bir xil ko'rinishda saqlanadi.
 """
@@ -34,9 +35,10 @@ def parse_level(raw):
     raise SeedError(f"noma'lum daraja: {raw!r}")
 
 
-def normalize(raw):
+def normalize(raw, default_skill=None):
     """Fayldagi bitta savolni Question maydonlariga aylantiradi va tekshiradi."""
     qid = raw.get("id")
+    raw = {**raw, "skill": raw.get("skill") or default_skill}
     if not qid or not raw.get("skill") or not raw.get("text"):
         raise SeedError(f"{qid or '?'}: id, skill va text shart")
     qtype = raw.get("type") or "choice"
@@ -90,14 +92,15 @@ def load_questions(paths=None):
         with open(path, encoding="utf-8") as f:
             rows = json.load(f)
         found = Counter()
+        expected = path.stem.removeprefix("questions_")
         for raw in rows:
-            item = normalize(raw)
-            skill = skills.get(item.pop("skill_code"))
+            item = normalize(raw, default_skill=expected)
+            skill_code = item.pop("skill_code")
+            skill = skills.get(skill_code)
             if skill is None:
-                raise SeedError(f"{item['code']}: bazada {raw['skill']!r} ko'nikmasi yo'q")
+                raise SeedError(f"{item['code']}: bazada {skill_code!r} ko'nikmasi yo'q")
             Question.objects.update_or_create(code=item.pop("code"), defaults={**item, "skill": skill})
             found[skill.code] += 1
-        expected = path.stem.removeprefix("questions_")
         if expected in skills and found[expected] == 0:
             other = ", ".join(f"{n} ta {code}" for code, n in found.items()) or "bo'sh"
             warnings.append(f"{path.name} ichida {expected} savoli yo'q ({other}).")

@@ -26,12 +26,13 @@ Bosh sahifadagi «Qayta boshlash» tugmasi demo ma'lumotni boshlang'ich holatga 
 
 **Demo ssenariy:**
 1. Rustam «Ofis menejeri» vakansiyasini joylaydi: Excel B1, ingliz tili B1, kompyuter B1, Buxoro. Reyting: Madina 88%, Dilnoza 72%, Sardor 71%, Javohir 68%.
-2. Nazoratchi seans ochadi. Dilnoza ekrandagi kodni kiritib, testni OTM nazoratida topshiradi. Excel savol banki yuklanmaguncha shu oqimni elektrik testida ko'rish mumkin.
+2. Nazoratchi seans ochadi. Dilnoza ekrandagi kodni kiritib, Excel testini OTM nazoratida topshiradi.
 3. Dilnoza Excel B1 olsa, ishonch balli 50, moslik 91% bo'ladi va u reytingda birinchi o'ringa chiqadi.
 
 ## Ishlaydigan funksiyalar
 
 - **Demo kirish va profil.** Talabaning ko'nikmalari, darajasi, ishonch balli, «Online» yoki «OTM nazoratida» belgisi.
+- **Excel testi.** 30 savollik bankdan har urinishda 10 ta savol, 3 ta urinishgacha takrorlanmaydi.
 - **Elektrik testi.** 10 ta savol, 3 xil mexanika va 6 xil savol turi: rasmli variant, bir nechta javob, moslashtirish, tartiblash, chizmaga nom qo'yish, son kiritish. Telefonda sudrash shart emas: avval karta, keyin joy bosiladi.
 - **Test qoidalari:**
   - har darajadan kerakli sonda tasodifiy savol (2/3/3/2), qayta testda oldingi savollar takrorlanmaydi;
@@ -48,9 +49,9 @@ Bosh sahifadagi «Qayta boshlash» tugmasi demo ma'lumotni boshlang'ich holatga 
 - **Vakansiya formasi** (qo'lda to'ldiriladi), **nomzodlar reytingi**, «Nega mos?» izohi va «Faqat OTM nazoratida» filtri.
 - **Jurnal.** Kirish, seans ochish va yopish, test boshlanishi, tab chiqishi, rad etilgan kod va boshqa amallar `AuditLog` ga yoziladi. Jurnalni o'zgartirib ham, o'chirib ham bo'lmaydi.
 - **Admin panel.** Savol banki boshqariladi. Natija, urinish, seans va jurnal faqat o'qiladi.
-- **Testlar.** `tests/` papkasida 73 ta unit test. Ular reyting raqamlarini, ball chegaralarini, tab chiqishini, OTM kodini va Caddy ortidagi sozlamalarni tekshiradi.
+- **Testlar.** `tests/` papkasida 74 ta unit test. Ular reyting raqamlarini, ball chegaralarini, tab chiqishini, OTM kodini va Caddy ortidagi sozlamalarni tekshiradi.
 
-Excel testi uchun kod va savol yuklagich tayyor, 30 savollik bank formati testlarda tekshirilgan. Test `seed/questions_excel.json` fayliga savollar qo'yilib, `python manage.py load_questions` ishga tushirilgandan keyin ochiladi.
+Repo'dagi savollar demo uchun. Haqiqiy savol banki yopiq saqlanadi.
 
 ## Formulalar
 

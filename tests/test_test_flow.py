@@ -24,6 +24,17 @@ class LoaderTest(TestCase):
         self.assertEqual(item["data"]["correct"], [1])
         self.assertEqual(item["data"]["options"][0], {"text": "a"})
 
+    def test_repo_excel_bank(self):
+        """seed/questions_excel.json: 30 ta savol, skill fayl nomidan olinadi."""
+        warnings = load_questions()
+        self.assertEqual(warnings, [])
+        excel = Skill.objects.get(code="excel")
+        levels = list(excel.questions.values_list("level", flat=True))
+        self.assertEqual({lvl: levels.count(lvl) for lvl in set(levels)}, {1: 6, 2: 9, 3: 9, 4: 6})
+        correct = "".join(str(q.data["correct"][0]) for q in excel.questions.order_by("code"))
+        self.assertEqual(correct, "013211320203301113202233121300")
+        self.assertTrue(all(q.type == "choice" for q in excel.questions.all()))
+
     def test_electric_file_loads_with_all_mechanics(self):
         load_questions([settings.SEED_DIR / "questions_electric.json"])
         electric = Skill.objects.get(code="electric")

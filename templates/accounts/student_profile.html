@@ -24,32 +24,60 @@
         <div class="flex items-start justify-between gap-3">
           <div>
             <p class="font-semibold">{{ r.skill.name }}</p>
-            {% if r.is_proctored %}
-              <span class="mt-1 inline-flex items-center gap-1 rounded-full bg-ok/10 text-xs font-semibold px-2.5 py-1"><span class="text-ok">✓</span> OTM nazoratida</span>
-            {% else %}
-              <span class="mt-1 inline-flex items-center gap-1 rounded-full bg-page text-xs font-semibold text-navy/70 px-2.5 py-1">Online</span>
-            {% endif %}
+            <div class="mt-1 flex flex-wrap gap-1.5">
+              {% if r.is_proctored %}
+                <span class="inline-flex items-center gap-1 rounded-full bg-ok/10 text-xs font-semibold px-2.5 py-1"><span class="text-ok">✓</span> OTM nazoratida</span>
+              {% else %}
+                <span class="inline-flex items-center gap-1 rounded-full bg-page text-xs font-semibold text-navy/70 px-2.5 py-1">Online</span>
+              {% endif %}
+              {% if r.attempt and r.attempt.interview_score is None %}
+                <span class="inline-flex items-center gap-1 rounded-full bg-amber/15 text-xs font-semibold px-2.5 py-1">AI suhbat o'tkazilmagan</span>
+              {% endif %}
+            </div>
           </div>
-          <span class="text-2xl font-extrabold">{{ r.level_label }}</span>
+          <span class="text-2xl font-extrabold whitespace-nowrap">{% if r.level %}{{ r.level_label }}{% else %}<span class="text-base text-coral">✕ Daraja yo'q</span>{% endif %}</span>
         </div>
         <div class="mt-3">
           <div class="flex justify-between text-xs text-navy/60"><span>Ishonch balli</span><span class="font-semibold text-navy">{{ r.trust }}/100</span></div>
-          <div class="mt-1 h-2 rounded-full bg-page overflow-hidden" role="progressbar" aria-valuenow="{{ r.trust }}" aria-valuemin="0" aria-valuemax="100">
+          <div class="mt-1 h-2 rounded-full bg-page overflow-hidden" role="progressbar" aria-label="Ishonch balli" aria-valuenow="{{ r.trust }}" aria-valuemin="0" aria-valuemax="100">
             <div class="h-full rounded-full {% if r.is_proctored %}bg-ok{% else %}bg-teal{% endif %}" style="width: {{ r.trust }}%"></div>
           </div>
         </div>
+        {% if r.attempt %}
+          <a href="{% url 'skills:result' r.attempt_id %}" class="mt-3 inline-block text-sm font-semibold text-teal hover:underline">Natija qanday chiqqani →</a>
+        {% endif %}
       </li>
     {% endfor %}
   </ul>
 {% else %}
   <div class="rounded-card border border-dashed border-navy/20 bg-white/60 p-6 text-center">
     <p class="font-semibold">Hali test topshirilmagan</p>
-    <p class="mt-1 text-sm text-navy/60">Har ko'nikmadan birinchi urinish bepul. Darajani tizim hisoblaydi, hech bir odam o'zgartira olmaydi.</p>
+    <p class="mt-1 text-sm text-navy/60">Darajani tizim hisoblaydi, hech bir odam o'zgartira olmaydi.</p>
   </div>
 {% endif %}
 
-<div class="mt-6">
-  <button type="button" class="btn btn-primary w-full" disabled>Test topshirish</button>
-  <p class="mt-2 text-xs text-center text-navy/50">Test tez kunda ochiladi.</p>
-</div>
+<h2 class="mt-8 mb-3 text-sm font-semibold uppercase tracking-wider text-navy/60">Test topshirish</h2>
+<ul class="space-y-2">
+  {% for t in tests %}
+    <li>
+      {% if t.ready or t.in_progress %}
+        <a href="{% url 'skills:test' t.skill.code %}" class="flex items-center justify-between gap-3 rounded-card border px-4 min-h-[60px] py-3 transition {% if t.in_progress %}bg-amber border-amber{% else %}bg-white border-navy/10 hover:border-teal{% endif %}">
+          <span>
+            <span class="block font-semibold">{{ t.skill.name }}</span>
+            <span class="block text-sm {% if t.in_progress %}text-navy{% else %}text-navy/60{% endif %}">{% if t.in_progress %}Test davom etyapti{% else %}10 ta savol · {{ t.skill.get_scale_display }}{% endif %}</span>
+          </span>
+          <span class="font-semibold {% if t.in_progress %}text-navy{% else %}text-teal{% endif %} whitespace-nowrap">{% if t.in_progress %}Davom ettirish →{% else %}Boshlash →{% endif %}</span>
+        </a>
+      {% else %}
+        <div class="flex items-center justify-between gap-3 rounded-card border border-dashed border-navy/20 bg-white/60 px-4 min-h-[60px] py-3">
+          <span>
+            <span class="block font-semibold">{{ t.skill.name }}</span>
+            <span class="block text-sm text-navy/60">Savol banki tayyorlanmoqda</span>
+          </span>
+          <span class="text-sm text-navy/40">Tez kunda</span>
+        </div>
+      {% endif %}
+    </li>
+  {% endfor %}
+</ul>
 {% endblock %}

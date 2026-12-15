@@ -48,5 +48,16 @@ body {
 .pick input:focus-visible + label { outline: 3px solid rgba(31, 122, 115, .35); outline-offset: 2px; }
 .pick-check { color: transparent; }
 
+/* Joylashtirish savoli: avval karta, keyin joy bosiladi */
+.assign-card { background: #fff; color: var(--navy); border: 1px solid rgba(14, 39, 56, .15); }
+.assign-card.is-selected { background: var(--teal); color: #fff; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(31, 122, 115, .3); }
+.assign-card.is-used { opacity: .4; text-decoration: line-through; }
+.slot-box { background: rgba(255, 255, 255, .6); color: rgba(14, 39, 56, .45); border: 2px dashed rgba(14, 39, 56, .2); }
+.slot-box.is-ready { border-color: var(--teal); color: var(--teal); }
+.slot-box.is-filled { background: #fff; color: var(--navy); font-weight: 600; border: 2px solid var(--teal); }
+.slot-marker { background: #fff; color: var(--navy); border: 2px solid var(--teal); }
+.slot-marker.is-ready { box-shadow: 0 0 0 4px rgba(245, 166, 35, .55); }
+.slot-marker.is-filled { background: var(--teal); color: #fff; }
+
 /* Tailwind preflight h1 ni tozalaydi, shuning uchun aniqroq selektor */
 body h1 { font-size: 24px; line-height: 1.25; font-weight: 700; }

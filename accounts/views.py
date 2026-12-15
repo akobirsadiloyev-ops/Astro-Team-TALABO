@@ -5,7 +5,10 @@ from django.views.decorators.http import require_POST
 from integrations.company import get_company_registry
 from integrations.identity import ROLE_PROCTOR, ROLE_STUDENT, get_identity_provider
 from proctoring.models import AuditLog
+from skills.models import Skill, TestAttempt
+from skills.seed import bank_missing
 
+from .demo import reset_demo
 from .models import Employer, Proctor, Student
 from .session import ROLES, current, login_role, logout_role, role_required
 
@@ -22,11 +25,9 @@ def home(request):
 
 @require_POST
 def demo_restart(request):
-    # Hozircha uch rolni sessiyadan chiqaradi. Demo bazani qaytarish demo_reset bilan 2-bosqichda ulanadi.
+    """demo_reset bilan bir xil ish: faqat demo ma'lumot tiklanadi, keyin uch rol sessiyadan chiqadi."""
+    reset_demo()
     for role in ROLES:
-        obj = current(request, role)
-        if obj:
-            AuditLog.record(actor(role, obj), "demo qayta boshlandi")
         logout_role(request, role)
     messages.success(request, "Demo qayta boshlandi. Rolni tanlang.")
     return redirect("accounts:home")
@@ -56,8 +57,15 @@ def student_login(request):
 
 @role_required("student")
 def student_profile(request, student):
-    results = student.skill_results.select_related("skill").order_by("skill__name")
-    return render(request, "accounts/student_profile.html", {"student": student, "results": results})
+    results = student.skill_results.select_related("skill", "attempt").order_by("skill__name")
+    in_progress = set(
+        student.attempts.filter(status=TestAttempt.STATUS_TEST).values_list("skill_id", flat=True)
+    )
+    tests = [
+        {"skill": skill, "in_progress": skill.pk in in_progress, "ready": not bank_missing(skill)}
+        for skill in Skill.objects.filter(is_active=True)
+    ]
+    return render(request, "accounts/student_profile.html", {"student": student, "results": results, "tests": tests})
 
 
 def employer_login(request):

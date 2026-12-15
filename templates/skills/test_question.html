@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% load talabo %}
+
+{% block title %}{{ skill.name }} testi · {{ item.order }}/{{ total }}{% endblock %}
+
+{% block header_right %}
+  <span class="text-sm font-semibold text-navy/70">{{ skill.name }} testi</span>
+{% endblock %}
+
+{% block content %}
+<div class="sticky top-0 z-10 -mx-4 px-4 pt-1 pb-3 bg-page">
+  <div class="flex items-center justify-between">
+    <span class="text-sm font-semibold"><span class="text-xl">{{ item.order }}</span>/{{ total }}</span>
+    <span id="timer" class="font-mono text-xl font-bold tabular-nums" role="timer" aria-live="off" data-remaining="{{ remaining }}" data-limit="{{ question.time_limit }}">{{ remaining|mmss }}</span>
+  </div>
+  <div class="mt-2 flex gap-1" aria-hidden="true">
+    {% for i in "x"|rjust:total|make_list %}
+      <span class="h-1.5 flex-1 rounded-full {% if forloop.counter < item.order %}bg-teal{% elif forloop.counter == item.order %}bg-amber{% else %}bg-navy/10{% endif %}"></span>
+    {% endfor %}
+  </div>
+  <div class="mt-2 h-1 rounded-full bg-navy/10 overflow-hidden" aria-hidden="true">
+    <div id="timebar" class="h-full bg-teal transition-[width] duration-1000 ease-linear" style="width: 100%"></div>
+  </div>
+</div>
+
+<div id="tab-warning" class="{% if not attempt.tab_exits %}hidden {% endif %}mb-3 rounded-card border border-coral/40 bg-coral/10 px-4 py-3 text-sm" role="alert">
+  <span class="text-coral font-bold">!</span> Tabdan chiqish: <span id="tab-count">{{ attempt.tab_exits }}</span>/{{ max_tab_exits }}. Uchinchisida test bekor bo'ladi.
+</div>
+
+<form id="answer-form" method="post" action="{% url 'skills:test' skill.code %}">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="next">
+  <input type="hidden" name="order" value="{{ item.order }}">
+  <input type="hidden" name="timeout" id="timeout" value="0">
+
+  <h1 class="!text-xl !leading-snug">{{ question.text }}</h1>
+
+  <div class="mt-4">
+    {% include template_name %}
+  </div>
+
+  <div class="sticky bottom-0 -mx-4 px-4 pt-4 pb-4 mt-4 bg-gradient-to-t from-page via-page to-page/0">
+    <button type="submit" id="submit-btn" class="btn btn-primary w-full">{% if item.order == total %}Testni yakunlash{% else %}Keyingi savol{% endif %}</button>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var form = document.getElementById("answer-form");
+  var btn = document.getElementById("submit-btn");
+  var timer = document.getElementById("timer");
+  var bar = document.getElementById("timebar");
+  var limit = parseInt(timer.dataset.limit, 10) || 40;
+  var deadline = Date.now() + parseInt(timer.dataset.remaining, 10) * 1000;
+  var sent = false;
+
+  function send(timedOut) {
+    if (sent) return;
+    sent = true;
+    if (timedOut) document.getElementById("timeout").value = "1";
+    btn.disabled = true;
+    btn.textContent = "Yuborilmoqda…";
+    form.submit();
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    send(false);
+  });
+
+  function tick() {
+    var left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    timer.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+    bar.style.width = (100 * left / limit) + "%";
+    var low = left <= 10;
+    timer.classList.toggle("text-coral", low);
+    bar.classList.toggle("bg-coral", low);
+    bar.classList.toggle("bg-teal", !low);
+    if (left <= 0) { send(true); return; }
+    setTimeout(tick, 250);
+  }
+  tick();
+
+  // Sahifa ko'rinmay qolsa (boshqa tab, ilova, ekran o'chishi) tabdan chiqish sanaladi.
+  // Yonma-yon turgan oyna sanalmaydi: visibilitychange faqat sahifa yashirilganda ishlaydi.
+  var csrf = form.querySelector("[name=csrfmiddlewaretoken]").value;
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState !== "hidden" || sent) return;
+    fetch("{% url 'skills:tab_exit' skill.code %}", {
+      method: "POST", keepalive: true, credentials: "same-origin",
+      headers: { "X-CSRFToken": csrf }
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      if (data.status === "cancelled") { sent = true; window.location.href = data.result_url; return; }
+      if (data.tab_exits) {
+        document.getElementById("tab-count").textContent = data.tab_exits;
+        document.getElementById("tab-warning").classList.remove("hidden");
+      }
+    }).catch(function () {});
+  });
+})();
+</script>
+{% endblock %}

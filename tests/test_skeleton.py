@@ -81,7 +81,7 @@ class ReadOnlyAdminTest(TestCase):
     def setUp(self):
         self.admin = User.objects.create_superuser("admin", "admin@example.com", "test-parol-123")
         self.client.force_login(self.admin)
-        skill = Skill.objects.create(code="excel", name="Excel")
+        skill = Skill.objects.get(code="excel")
         student = Student.objects.create(full_name="Test Talaba")
         self.result = SkillResult.objects.create(student=student, skill=skill, level=2, trust=60)
 

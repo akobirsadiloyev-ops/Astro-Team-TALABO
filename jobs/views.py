@@ -1,9 +1,69 @@
-from django.shortcuts import render
+from django.db import transaction
+from django.shortcuts import get_object_or_404, redirect, render
 
 from accounts.session import role_required
+from proctoring.models import AuditLog
+from skills.models import Skill
+
+from .forms import MAX_REQUIREMENTS, VacancyForm, parse_requirements
+from .matching import rank_candidates
+from .models import Vacancy, VacancyRequirement
+
+
+def actor(employer):
+    return f"ish beruvchi #{employer.pk} {employer}"
 
 
 @role_required("employer")
 def vacancy_new(request, employer):
-    # Forma 2-bosqichda yoziladi.
-    return render(request, "jobs/vacancy_new.html", {"employer": employer})
+    requirement_errors = []
+    chosen = []
+    if request.method == "POST":
+        form = VacancyForm(request.POST)
+        requirements, requirement_errors = parse_requirements(request.POST)
+        chosen = [(s.code, level) for s, level in requirements]
+        if form.is_valid() and not requirement_errors:
+            with transaction.atomic():
+                vacancy = form.save(commit=False)
+                vacancy.employer = employer
+                vacancy.save()
+                VacancyRequirement.objects.bulk_create(
+                    [VacancyRequirement(vacancy=vacancy, skill=skill, min_level=level) for skill, level in requirements]
+                )
+                AuditLog.record(actor(employer), "vakansiya joylandi", f"#{vacancy.pk} {vacancy.title}")
+            return redirect("jobs:candidates", vacancy_id=vacancy.pk)
+    else:
+        form = VacancyForm(initial={"region": employer.region or "Buxoro viloyati"})
+
+    rows = chosen + [("", None)] * (MAX_REQUIREMENTS - len(chosen))
+    return render(
+        request,
+        "jobs/vacancy_new.html",
+        {
+            "employer": employer,
+            "form": form,
+            "skills": Skill.objects.order_by("-is_active", "name"),
+            "rows": rows,
+            "requirement_errors": requirement_errors,
+            "vacancies": employer.vacancies.prefetch_related("requirements__skill"),
+        },
+    )
+
+
+@role_required("employer")
+def candidates(request, employer, vacancy_id):
+    # Faqat o'z vakansiyasi: boshqa korxonaniki 404.
+    vacancy = get_object_or_404(Vacancy.objects.select_related("employer"), pk=vacancy_id, employer=employer)
+    proctored_only = request.GET.get("otm") == "1"
+    return render(
+        request,
+        "jobs/candidates.html",
+        {
+            "employer": employer,
+            "vacancy": vacancy,
+            "requirements": vacancy.requirements.select_related("skill"),
+            "matches": rank_candidates(vacancy, proctored_only=proctored_only),
+            "proctored_only": proctored_only,
+            "vacancies": employer.vacancies.all(),
+        },
+    )

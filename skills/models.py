@@ -16,7 +16,8 @@ class Skill(models.Model):
     code = models.SlugField("kod", max_length=40, unique=True)
     name = models.CharField("nomi", max_length=80)
     scale = models.CharField("shkala", max_length=10, choices=SCALE_CHOICES, default=SCALE_CEFR)
-    is_active = models.BooleanField("faol", default=True)
+    # Talaba uchun test ochiqmi. Testi yo'q ko'nikma ham vakansiya talabida ishlatiladi.
+    is_active = models.BooleanField("test ochiq", default=True)
 
     class Meta:
         verbose_name = "ko'nikma"
@@ -89,7 +90,8 @@ class TestAttempt(models.Model):
         related_name="attempts",
     )
     status = models.CharField("holat", max_length=12, choices=STATUS_CHOICES, default=STATUS_TEST)
-    points = models.PositiveSmallIntegerField("test bali", default=0)
+    # assign savolida qisman ball bo'ladi (masalan 0.75 × 2 = 1.5), shuning uchun kasr son.
+    points = models.FloatField("test bali", default=0)
     tab_exits = models.PositiveSmallIntegerField("tabdan chiqishlar", default=0)
     # None: AI suhbat o'tkazilmagan.
     interview_score = models.PositiveSmallIntegerField("suhbat bali (0–10)", null=True, blank=True)
@@ -153,7 +155,8 @@ class SkillResult(models.Model):
     skill = models.ForeignKey(Skill, verbose_name="ko'nikma", on_delete=models.PROTECT, related_name="results")
     # Demo ma'lumotda test urinishi bo'lmasligi mumkin.
     attempt = models.ForeignKey(TestAttempt, verbose_name="urinish", on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
-    level = models.PositiveSmallIntegerField("daraja", validators=LEVEL_VALIDATORS)
+    # None: oxirgi testda 0–1 ball, daraja berilmagan.
+    level = models.PositiveSmallIntegerField("daraja", null=True, blank=True, validators=LEVEL_VALIDATORS)
     trust = models.PositiveSmallIntegerField("ishonch balli", validators=[MaxValueValidator(100)])
     is_proctored = models.BooleanField("OTM nazoratida", default=False)
     updated_at = models.DateTimeField("yangilangan", auto_now=True)

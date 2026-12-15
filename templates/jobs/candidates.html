@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load talabo %}
+
+{% block title %}{{ vacancy.title }}: nomzodlar · TALABO{% endblock %}
+{% block bar_width %}max-w-5xl{% endblock %}
+{% block main_width %}max-w-5xl{% endblock %}
+
+{% block header_right %}
+  {% include "accounts/_role_bar.html" with role_label="Ish beruvchi" role_name=employer.name logout_url="accounts:employer_logout" %}
+{% endblock %}
+
+{% block content %}
+<p class="text-sm text-navy/60">{% if vacancy.is_remote %}Masofaviy{% else %}{{ vacancy.city|default:"" }}{% if vacancy.city %}, {% endif %}{{ vacancy.region }}{% endif %} · {{ vacancy.salary|som }}</p>
+<h1 class="mt-1">{{ vacancy.title }}: nomzodlar</h1>
+<div class="mt-3 flex flex-wrap gap-2">
+  {% for r in requirements %}
+    <span class="rounded-full bg-white border border-navy/10 px-3 py-1 text-sm font-semibold">{{ r.skill.name }} {{ r.skill|level_label:r.min_level }}</span>
+  {% endfor %}
+</div>
+
+<div class="mt-5 grid gap-4 lg:grid-cols-3">
+  <section class="lg:col-span-2">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+      <p class="text-sm text-navy/60">{{ matches|length }} ta nomzod · moslik foizi bo'yicha</p>
+      <a href="?{% if not proctored_only %}otm=1{% endif %}" role="switch" aria-checked="{% if proctored_only %}true{% else %}false{% endif %}"
+         class="inline-flex items-center gap-2 rounded-full border px-3 min-h-[44px] text-sm font-semibold {% if proctored_only %}bg-ok/10 border-ok{% else %}bg-white border-navy/15{% endif %}">
+        <span class="w-9 h-5 rounded-full relative {% if proctored_only %}bg-ok{% else %}bg-navy/20{% endif %}"><span class="absolute top-0.5 w-4 h-4 rounded-full bg-white transition-all {% if proctored_only %}left-[18px]{% else %}left-0.5{% endif %}"></span></span>
+        Faqat OTM nazoratida
+      </a>
+    </div>
+
+    {% if matches %}
+      <ol class="space-y-3">
+        {% for m in matches %}
+          <li class="rounded-card bg-white border {% if forloop.first %}border-teal{% else %}border-navy/10{% endif %}">
+            <div class="p-4 flex items-start gap-3">
+              <span class="w-8 h-8 shrink-0 rounded-full {% if forloop.first %}bg-teal text-white{% else %}bg-page{% endif %} font-bold flex items-center justify-center">{{ forloop.counter }}</span>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <p class="font-semibold truncate">{{ m.student.full_name }}</p>
+                    <p class="text-xs text-navy/55">{{ m.student.region|default:"Viloyat ko'rsatilmagan" }}</p>
+                  </div>
+                  <span class="text-2xl font-extrabold tabular-nums {% if m.percent >= 80 %}text-ok{% elif m.percent < 50 %}text-coral{% endif %}">{{ m.percent }}%</span>
+                </div>
+                <div class="mt-2 flex flex-wrap gap-1.5">
+                  {% for row in m.rows %}
+                    <span class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold {% if row.ok %}bg-ok/10{% else %}bg-coral/10{% endif %}">
+                      <span class="{% if row.ok %}text-ok{% else %}text-coral{% endif %}">{% if row.ok %}✓{% else %}✕{% endif %}</span>
+                      {{ row.skill.name }} {{ row.level_label }}{% if row.result %} · {{ row.trust }}{% endif %}{% if row.proctored %} <span title="OTM nazoratida">(N)</span>{% endif %}
+                    </span>
+                  {% endfor %}
+                </div>
+                <details class="mt-3 group">
+                  <summary class="cursor-pointer list-none inline-flex items-center gap-1 text-sm font-semibold text-teal min-h-[44px]">
+                    Nega mos? <span class="transition group-open:rotate-90" aria-hidden="true">›</span>
+                  </summary>
+                  <div class="mt-1 rounded-xl bg-page p-3 text-sm space-y-1.5">
+                    {% for row in m.rows %}
+                      <p><span class="font-bold {% if row.ok %}text-ok{% else %}text-coral{% endif %}">{% if row.ok %}✓{% else %}✕{% endif %}</span>
+                        {{ row.skill.name }}: {{ row.level_label }}, kerak {{ row.required_label }}.
+                        {% if row.result %}Ishonch balli {{ row.trust }}{% if row.proctored %}, OTM nazoratida{% else %}, online{% endif %}{% if row.interview_skipped %}, AI suhbat o'tkazilmagan{% endif %}.{% else %}Natija yo'q, ishonch balli 0.{% endif %}
+                      </p>
+                    {% endfor %}
+                    <p><span class="font-bold {% if m.j %}text-ok{% else %}text-coral{% endif %}">{% if m.j %}✓{% else %}✕{% endif %}</span>
+                      {% if m.is_remote %}Ish masofaviy.{% elif m.region_ok %}Viloyat mos: {{ vacancy.region }}.{% else %}Viloyat boshqa.{% endif %}
+                    </p>
+                    <p class="pt-2 border-t border-navy/10 font-mono text-xs text-navy/70">
+                      60 × {{ m.met }}/{{ m.n }} + 30 × {{ m.avg_trust|num }}/100 + 10 × {{ m.j }}
+                      = {{ m.skills_part|num }} + {{ m.trust_part|num }} + {{ m.region_part }} = <span class="font-bold text-navy">{{ m.percent }}%</span>
+                    </p>
+                  </div>
+                </details>
+              </div>
+            </div>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <div class="rounded-card border border-dashed border-navy/20 bg-white/60 p-6 text-center">
+        <p class="font-semibold">{% if proctored_only %}OTM nazoratida topshirgan nomzod yo'q{% else %}Hali nomzod yo'q{% endif %}</p>
+        <p class="mt-1 text-sm text-navy/60">Talablardagi ko'nikmadan test topshirgan talabalar shu yerda chiqadi.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <div class="space-y-4">
+    <aside class="rounded-card bg-navy text-white p-5">
+      <h2 class="font-semibold">Foiz qanday hisoblanadi</h2>
+      <p class="mt-2 font-mono text-sm">M = 60·B/n + 30·Ī/100 + 10J</p>
+      <ul class="mt-3 space-y-1.5 text-sm text-white/85">
+        <li>B/n: talabdagi ko'nikmalardan nechtasi yetadi</li>
+        <li>Ī: o'rtacha ishonch balli</li>
+        <li>J: viloyat mos yoki ish masofaviy</li>
+      </ul>
+      <p class="mt-3 text-xs text-white/60">Foizni kod hisoblaydi, AI emas. Jins, yosh va rasm hisobga kirmaydi.</p>
+    </aside>
+    {% include "jobs/_vacancy_list.html" %}
+  </div>
+</div>
+{% endblock %}

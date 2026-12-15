@@ -1,0 +1,90 @@
+{% load talabo l10n %}
+{% if public.svg %}
+  <div class="relative rounded-card border border-navy/10 bg-white overflow-hidden mb-4">
+    <img src="{{ public.svg|svg_uri }}" alt="Chizma" class="w-full block">
+    {% for s in public.slots %}{% if s.x is not None and s.y is not None %}
+      <button type="button" class="assign-slot slot-marker absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full font-bold shadow"
+              style="left: {{ s.x|unlocalize }}%; top: {{ s.y|unlocalize }}%" data-slot="{{ s.id }}" aria-label="{{ s.id }}-joy">{{ s.id }}</button>
+    {% endif %}{% endfor %}
+  </div>
+{% endif %}
+
+<p class="text-sm text-navy/60 mb-2">Avval kartani bosing, keyin uning joyini bosing.</p>
+
+<div class="flex flex-wrap gap-2" role="group" aria-label="Kartalar">
+  {% for card in public.cards %}
+    <button type="button" class="assign-card min-h-[44px] rounded-xl px-3 py-2 text-left text-sm font-medium shadow-sm transition"
+            data-card="{{ forloop.counter0 }}" aria-pressed="false">{{ card }}</button>
+  {% endfor %}
+</div>
+
+<ol class="mt-4 space-y-2">
+  {% for s in public.slots %}
+    <li class="flex items-center gap-3">
+      <span class="w-24 shrink-0 text-sm font-semibold">
+        {% if public.mode == "order" %}{{ s.id }}-qadam{% elif public.mode == "label" %}{{ s.id }}-raqam{% else %}{{ s.text }}{% endif %}
+      </span>
+      <button type="button" class="assign-slot slot-box flex-1 min-h-[52px] rounded-xl px-3 py-2 text-left text-sm transition"
+              data-slot="{{ s.id }}">Bu yerga bosing</button>
+      <input type="hidden" name="slot_{{ s.id }}" value="" data-slot-input="{{ s.id }}">
+    </li>
+  {% endfor %}
+</ol>
+
+<script>
+(function () {
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".assign-card"));
+  var slots = Array.prototype.slice.call(document.querySelectorAll(".assign-slot"));
+  var placed = {};
+  var selected = null;
+
+  function cardText(i) { return cards[i].textContent.trim(); }
+
+  function render() {
+    var used = {};
+    Object.keys(placed).forEach(function (slot) { used[placed[slot]] = slot; });
+    cards.forEach(function (btn, i) {
+      btn.classList.toggle("is-used", used[i] !== undefined);
+      btn.classList.toggle("is-selected", selected === i);
+      btn.setAttribute("aria-pressed", selected === i ? "true" : "false");
+    });
+    slots.forEach(function (btn) {
+      var filled = placed[btn.dataset.slot] !== undefined;
+      btn.classList.toggle("is-filled", filled);
+      btn.classList.toggle("is-ready", selected !== null && !filled);
+      if (btn.classList.contains("slot-box")) {
+        btn.textContent = filled ? cardText(placed[btn.dataset.slot]) : (selected !== null ? "Shu yerga qo'yish" : "Bu yerga bosing");
+      }
+    });
+    document.querySelectorAll("[data-slot-input]").forEach(function (input) {
+      var v = placed[input.dataset.slotInput];
+      input.value = v === undefined ? "" : String(v);
+    });
+  }
+
+  cards.forEach(function (btn, i) {
+    btn.addEventListener("click", function () {
+      // Joylashgan kartani bossangiz, u joyidan olinadi va tanlanadi.
+      Object.keys(placed).forEach(function (slot) { if (placed[slot] === i) delete placed[slot]; });
+      selected = selected === i ? null : i;
+      render();
+    });
+  });
+
+  slots.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var slot = btn.dataset.slot;
+      if (selected !== null) {
+        placed[slot] = selected;
+        selected = null;
+      } else if (placed[slot] !== undefined) {
+        selected = placed[slot];
+        delete placed[slot];
+      }
+      render();
+    });
+  });
+
+  render();
+})();
+</script>

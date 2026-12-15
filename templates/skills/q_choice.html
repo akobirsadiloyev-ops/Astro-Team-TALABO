@@ -1,0 +1,20 @@
+{% load talabo %}
+{% if public.svg %}
+  <img src="{{ public.svg|svg_uri }}" alt="Savol chizmasi" class="w-full rounded-card border border-navy/10 bg-white mb-4">
+{% endif %}
+<p class="text-sm text-navy/60 mb-2">{% if public.multiple %}Bir nechta to'g'ri javobni tanlang{% else %}Bitta javobni tanlang{% endif %}</p>
+<fieldset class="grid gap-2 {% if public.image_options %}grid-cols-2{% endif %}">
+  <legend class="sr-only">Javob variantlari</legend>
+  {% for opt in public.options %}
+    <div class="pick relative">
+      <input type="{% if public.multiple %}checkbox{% else %}radio{% endif %}" name="option" id="opt-{{ forloop.counter0 }}" value="{{ forloop.counter0 }}">
+      <label for="opt-{{ forloop.counter0 }}" class="flex {% if opt.svg %}flex-col items-stretch{% else %}items-center{% endif %} gap-3 rounded-card border border-navy/10 bg-white/80 px-4 py-3 min-h-[56px] h-full">
+        <span class="flex items-center gap-3">
+          <span class="pick-check w-6 h-6 shrink-0 {% if public.multiple %}rounded-md{% else %}rounded-full{% endif %} border-2 border-navy/25 flex items-center justify-center text-sm font-bold" aria-hidden="true">✓</span>
+          {% if opt.svg %}<span class="text-sm font-semibold text-navy/60">{{ forloop.counter }}-variant</span>{% else %}<span class="font-medium">{{ opt.text }}</span>{% endif %}
+        </span>
+        {% if opt.svg %}<img src="{{ opt.svg|svg_uri }}" alt="{{ forloop.counter }}-variant chizmasi" class="w-full h-20 object-contain">{% endif %}
+      </label>
+    </div>
+  {% endfor %}
+</fieldset>

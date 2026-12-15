@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load talabo %}
+
+{% block title %}{{ skill.name }} testi · TALABO{% endblock %}
+
+{% block header_right %}
+  <a href="{% url 'accounts:student_profile' %}" class="text-sm font-semibold text-teal hover:underline min-h-[44px] inline-flex items-center">Profil</a>
+{% endblock %}
+
+{% block content %}
+<a href="{% url 'accounts:student_profile' %}" class="text-sm text-navy/60 hover:text-navy">← Profil</a>
+<h1 class="mt-3">{{ skill.name }} testi</h1>
+
+{% if last %}
+  <div class="mt-4 rounded-card border p-4 text-sm {% if last.status == 'cancelled' %}border-coral/40 bg-coral/10{% else %}border-navy/10 bg-white{% endif %}">
+    {% if last.status == 'cancelled' %}
+      <span class="text-coral font-bold">✕</span> Oldingi urinish bekor qilingan: tabdan {{ last.tab_exits }} marta chiqildi.
+    {% else %}
+      Oxirgi natija: <span class="font-semibold">{% if last.level %}{{ skill|level_label:last.level }}{% else %}daraja yo'q{% endif %}</span>, {{ last.points|num }}/{{ max_points }} ball.
+      <a class="text-teal font-semibold hover:underline" href="{% url 'skills:result' last.pk %}">Batafsil</a>
+    {% endif %}
+  </div>
+{% endif %}
+
+<section class="mt-4 rounded-card bg-white border border-navy/10 p-5">
+  <h2 class="font-semibold">Qoidalar</h2>
+  <ul class="mt-3 space-y-2.5 text-sm">
+    <li class="flex gap-2"><span class="text-teal font-bold">1</span> {{ total }} ta savol tasodifiy tanlanadi, qayta testda oldingilari takrorlanmaydi.</li>
+    <li class="flex gap-2"><span class="text-teal font-bold">2</span> Har savolning o'z vaqti bor: 40–90 soniya. Vaqtni server hisoblaydi, tugasa savol 0 ball oladi.</li>
+    <li class="flex gap-2"><span class="text-teal font-bold">3</span> Orqaga qaytish yo'q.</li>
+    <li class="flex gap-2"><span class="text-coral font-bold">!</span> Boshqa tab yoki ilovaga o'tsangiz, tabdan chiqish sanaladi. Uchinchisida test bekor bo'ladi.</li>
+  </ul>
+  <p class="mt-4 text-xs text-navy/55">Jami {{ max_points }} ball. Darajani tizim hisoblaydi, natijani hech kim o'zgartira olmaydi.</p>
+</section>
+
+{% if missing %}
+  <div class="mt-4 rounded-card border border-dashed border-navy/20 bg-white/60 p-4 text-sm">
+    <span class="text-coral font-bold">✕</span> Savol banki hali to'liq emas. Test tez kunda ochiladi.
+  </div>
+  <button type="button" class="btn btn-primary w-full mt-5" disabled>Testni boshlash</button>
+{% else %}
+  <form method="post" class="mt-5">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="start">
+    <button type="submit" class="btn btn-primary w-full">Testni boshlash</button>
+  </form>
+{% endif %}
+{% endblock %}

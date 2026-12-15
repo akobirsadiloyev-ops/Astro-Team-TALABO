@@ -25,6 +25,8 @@ class Vacancy(models.Model):
     employer = models.ForeignKey("accounts.Employer", verbose_name="ish beruvchi", on_delete=models.CASCADE, related_name="vacancies")
     title = models.CharField("lavozim", max_length=160)
     region = models.CharField("viloyat", max_length=80, blank=True)
+    # Ko'rsatish uchun: «Kogon», «G'ijduvon». Moslik viloyat bo'yicha hisoblanadi.
+    city = models.CharField("shahar yoki tuman", max_length=80, blank=True)
     is_remote = models.BooleanField("masofaviy", default=False)
     salary = models.PositiveBigIntegerField("maosh (so'm)", null=True, blank=True)
     conditions = models.JSONField("ish sharoiti", default=list, blank=True)

@@ -1,5 +1,5 @@
 {
-  "_izoh": "Barcha odam va korxona o'ylab topilgan. Haqiqiy JSHSHIR, pasport va telefon yo'q.",
+  "_izoh": "Barcha odam va korxona o'ylab topilgan. Haqiqiy JSHSHIR, pasport va telefon yo'q. Daraja: excel/english/computer/1c uchun A1-B2, electric uchun 1-4.",
   "students": [
     {"external_id": "demo-madina", "full_name": "Madina Sobirova", "region": "Buxoro viloyati", "graduation_year": 2025},
     {"external_id": "demo-dilnoza", "full_name": "Dilnoza Rahimova", "region": "Buxoro viloyati", "graduation_year": 2025},
@@ -9,9 +9,41 @@
     {"external_id": "demo-bekzod", "full_name": "Bekzod Ismoilov", "region": "Buxoro viloyati", "graduation_year": 2023},
     {"external_id": "demo-otabek", "full_name": "Otabek Qodirov", "region": "Buxoro viloyati", "graduation_year": 2025}
   ],
+  "skill_results": [
+    {"student": "demo-madina", "skill": "excel", "level": "B1", "trust": 60, "proctored": false},
+    {"student": "demo-madina", "skill": "english", "level": "B1", "trust": 60, "proctored": false},
+    {"student": "demo-madina", "skill": "computer", "level": "B1", "trust": 60, "proctored": false},
+    {"student": "demo-dilnoza", "skill": "excel", "level": "A2", "trust": 65, "proctored": false},
+    {"student": "demo-dilnoza", "skill": "english", "level": "B2", "trust": 80, "proctored": true},
+    {"student": "demo-dilnoza", "skill": "computer", "level": "B1", "trust": 75, "proctored": true},
+    {"student": "demo-sardor", "skill": "excel", "level": "A2", "trust": 70, "proctored": true},
+    {"student": "demo-sardor", "skill": "english", "level": "B2", "trust": 70, "proctored": true},
+    {"student": "demo-sardor", "skill": "computer", "level": "B1", "trust": 70, "proctored": true},
+    {"student": "demo-javohir", "skill": "excel", "level": "A2", "trust": 60, "proctored": false},
+    {"student": "demo-javohir", "skill": "english", "level": "B1", "trust": 60, "proctored": false},
+    {"student": "demo-javohir", "skill": "computer", "level": "B1", "trust": 60, "proctored": false},
+    {"student": "demo-jasur", "skill": "electric", "level": 2, "trust": 60, "proctored": false},
+    {"student": "demo-bekzod", "skill": "electric", "level": 3, "trust": 85, "proctored": true},
+    {"student": "demo-otabek", "skill": "electric", "level": 1, "trust": 65, "proctored": false}
+  ],
   "employers": [
     {"stir": "999000001", "name": "Buxoro Ofis Servis MChJ", "region": "Buxoro viloyati", "contact": "Rustam"},
-    {"stir": "999000002", "name": "Buxoro Elektr Montaj MChJ", "region": "Buxoro viloyati", "contact": ""}
+    {"stir": "999000002", "name": "Buxoro Elektr Montaj MChJ", "region": "Buxoro viloyati", "contact": ""},
+    {"stir": "999000003", "name": "Buxoro Biznes Markazi MChJ", "region": "Buxoro viloyati", "contact": ""}
+  ],
+  "vacancies": [
+    {"employer": "999000003", "title": "HR yordamchisi", "region": "Buxoro viloyati", "city": "Buxoro", "is_remote": false, "salary": 4000000,
+     "requirements": {"excel": "B1", "computer": "B1"}},
+    {"employer": "999000003", "title": "Savdo operatori", "region": "Buxoro viloyati", "city": "Kogon", "is_remote": false, "salary": 3500000,
+     "requirements": {"excel": "B1", "english": "A2"}},
+    {"employer": "999000003", "title": "Mijozlar bilan ishlash", "region": "Buxoro viloyati", "city": "G'ijduvon", "is_remote": false, "salary": 3500000,
+     "requirements": {"english": "B1", "computer": "A2"}},
+    {"employer": "999000003", "title": "Ma'lumotlar operatori", "region": "", "city": "", "is_remote": true, "salary": 3000000,
+     "requirements": {"excel": "A2", "computer": "B1"}},
+    {"employer": "999000003", "title": "Buxgalter yordamchisi", "region": "Buxoro viloyati", "city": "Buxoro", "is_remote": false, "salary": 4500000,
+     "requirements": {"excel": "B1", "1c": "A2"}},
+    {"employer": "999000002", "title": "Elektrik montajchi", "region": "Buxoro viloyati", "city": "Buxoro", "is_remote": false, "salary": 6000000,
+     "conditions": ["height", "heavy"], "requirements": {"electric": 2}}
   ],
   "proctors": [
     {"external_id": "demo-proctor-bdu", "full_name": "Nodira Xasanova", "university": "Buxoro davlat universiteti"}

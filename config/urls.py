@@ -8,6 +8,7 @@ admin.site.index_title = "Savol banki va ma'lumotlar"
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("accounts.urls")),
+    path("t/", include("skills.urls")),
     path("b/", include("jobs.urls")),
     path("otm/", include("proctoring.urls")),
 ]

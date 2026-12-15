@@ -20,4 +20,5 @@ urlpatterns = [
     path("b/royxatdan-otish/", views.employer_register, name="employer_register"),
     path("b/kirish/parol/", views.employer_password_login, name="employer_password_login"),
     path("holat/", views.status_page, name="status"),
+    path("narxlar/", views.pricing_page, name="pricing"),
 ]

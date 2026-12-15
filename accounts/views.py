@@ -10,7 +10,7 @@ from proctoring.models import AuditLog
 from skills.models import Skill, TestAttempt
 from skills.seed import bank_missing
 
-from . import local_auth
+from . import local_auth, pricing
 from . import status as site_status
 from .demo import reset_demo
 from .forms import EmployerLoginForm, EmployerRegisterForm, StudentReturnForm, StudentTryForm
@@ -205,6 +205,17 @@ def employer_password_login(request):
         form.add_error(None, error)
         status = 429 if error == local_auth.blocked_message() else 200
     return render(request, "accounts/password_login.html", {"form": form, "role": "employer"}, status=status)
+
+
+# ---------- /narxlar/ ----------
+
+
+def pricing_page(request):
+    return render(
+        request,
+        "accounts/pricing.html",
+        {"plans": pricing.plans(), "note": pricing.PRICING_NOTE, "no_charge": pricing.NO_CHARGE_NOTE},
+    )
 
 
 # ---------- /holat/ ----------

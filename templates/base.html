@@ -29,6 +29,7 @@
     };
   </script>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/ai.css' %}">
   {% block extra_css %}{% endblock %}
 </head>
 <body class="bg-page text-navy font-sans antialiased min-h-screen flex flex-col">
@@ -64,6 +65,7 @@
   </main>
 
   {% block footer %}{% endblock %}
+  <script src="{% static 'js/talabo-ai.js' %}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,8 @@
+{% comment %}
+«AI tahlil qilyapti» holati. Yoqish/o'chirish: TalaboAI.thinking(el, true|false, "matn").
+Parametrlar: id, text, show (True bo'lsa boshidan ko'rinadi).
+{% endcomment %}
+<span id="{{ id }}" class="ai-thinking" role="status" aria-live="polite"{% if not show %} hidden{% endif %}>
+  <span class="ai-thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span class="ai-thinking-text">{{ text|default:"AI tahlil qilyapti…" }}</span>
+</span>

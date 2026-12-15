@@ -1,0 +1,13 @@
+{% comment %}
+Mikrofon tugmasi. Ulash: TalaboAI.mic(document.getElementById("{{ id }}"), {...}) yoki data-mic-auto.
+Parametrlar: id (majburiy), target ("#id_raw_text"), size ("lg" katta), label, label_on, auto (True bo'lsa o'zi ulanadi).
+Ovoz qo'llanmasa tugma yashirin qoladi va [data-mic-fallback] matni ko'rinadi.
+{% endcomment %}
+<span data-mic-scope class="inline-flex flex-col items-center gap-2">
+  <button type="button" id="{{ id }}" class="ai-mic{% if size == 'lg' %} ai-mic-lg{% endif %}" data-mic{% if auto %} data-mic-auto{% endif %}{% if target %} data-target="{{ target }}"{% endif %}{% if label_on %} data-label-on="{{ label_on }}"{% endif %} aria-pressed="false" hidden>
+    <span class="ai-mic-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v5"/></svg></span>
+    <span class="ai-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    <span class="ai-mic-label">{{ label|default:"Ovoz bilan aytish" }}</span>
+  </button>
+  <span data-mic-fallback class="text-xs text-navy/55" hidden>Brauzeringiz ovozni tanimaydi. Matn bilan yozing.</span>
+</span>

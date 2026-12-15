@@ -14,4 +14,6 @@ def roles(request):
         "demo_mode": get_identity_provider().is_demo or get_company_registry().is_demo,
         "contact_email": settings.CONTACT_EMAIL,
         "contact_telegram": settings.CONTACT_TELEGRAM,
+        # Kalit .env da bo'lsa True. Kalit yo'q bo'lsa sahifa buni ochiq aytadi, soxta natija ko'rsatmaydi.
+        "ai_enabled": bool(settings.ANTHROPIC_API_KEY),
     }

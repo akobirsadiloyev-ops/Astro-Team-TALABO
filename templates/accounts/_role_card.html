@@ -16,6 +16,12 @@
   <span class="flex-1">
     <span class="block text-xl font-bold">{{ title }}</span>
     <span class="block text-sm text-navy/70 mt-1.5">{{ text }}</span>
+    {% if ai1 or ai2 %}
+      <span class="role-ai flex flex-wrap gap-1.5 mt-3">
+        {% if ai1 %}<span class="ai-badge">{{ ai1 }}</span>{% endif %}
+        {% if ai2 %}<span class="ai-badge">{{ ai2 }}</span>{% endif %}
+      </span>
+    {% endif %}
   </span>
   {% if person %}
     <span class="inline-flex items-center gap-1.5 rounded-full bg-ok/10 text-navy text-xs font-semibold px-2.5 py-1 self-start">

@@ -15,12 +15,21 @@
       <span class="h-pill anim-fade-up">
         <span class="h-pill__dot" aria-hidden="true"></span> OTM nazoratidagi ko'nikma testi
       </span>
-      <h1 class="h-title anim-fade-up anim-delay-1">Bilimni odam emas, <span class="h-title__accent">tizim</span> tasdiqlaydi</h1>
+      <p class="h-problem anim-fade-up anim-delay-1">
+        <span class="h-problem__x" aria-hidden="true">✕</span>
+        <span>Diplom bor, lekin ish beruvchi rezyumega ishonmaydi</span>
+      </p>
+      <h1 class="h-title anim-fade-up anim-delay-2">Bilimni odam emas, <span class="h-title__accent">tizim</span> tasdiqlaydi</h1>
       <p class="h-sub anim-fade-up anim-delay-2">Test OTM nazoratida o'tadi, natijaga hech kim tegolmaydi</p>
       <div class="mt-8 flex flex-col sm:flex-row sm:items-center gap-4 anim-fade-up anim-delay-3">
         <a href="{% url 'accounts:student_login' %}" class="btn btn-primary h-cta">Demo'ni ko'rish <span aria-hidden="true">→</span></a>
         <span class="text-sm text-white/65">Ro'yxatdan o'tish shart emas · 2 daqiqa</span>
       </div>
+      <a href="#ai" class="h-ai-link anim-fade-up anim-delay-3">
+        <span class="ai-badge">AI</span>
+        <span>AI suhbat va ovozli vakansiyani shu yerda ko'ring</span>
+        <span aria-hidden="true">↓</span>
+      </a>
     </div>
 
     <figure class="h-demo min-w-0 w-full max-w-md lg:justify-self-end" aria-label="Demo ssenariy: OTM seansi va reyting">
@@ -125,13 +134,87 @@
   </ol>
 </section>
 
+<section id="ai" class="h-ai mt-16" aria-labelledby="ai-title">
+  <div class="flex flex-wrap items-center gap-3">
+    <h2 id="ai-title" class="h-h2">AI tekshiradi, darajani kod hisoblaydi</h2>
+    <span class="ai-badge">AI</span>
+  </div>
+  <p class="h-lead">Testdan keyin AI 2 ta savol beradi va har javobga 0–5 ball qo'yadi. Darajani kod hisoblaydi, AI uni hech qachon oshirmaydi.</p>
+
+  <div class="h-ai__grid mt-6">
+    {# 1. AI suhbat namunasi: bitta savol-javob o'ynaladi. Hammasi namuna, haqiqiy natija emas. #}
+    <figure class="h-panel h-sample" id="ai-sample" aria-labelledby="ai-sample-title">
+      <div class="h-panel__head">
+        <div class="min-w-0">
+          <p id="ai-sample-title" class="h-panel__title">AI suhbat</p>
+          <p class="h-panel__sub">Excel testidan keyin, 90 soniya ichida</p>
+        </div>
+        <span class="h-sample-tag" title="Bu namuna, haqiqiy talabaning natijasi emas">Namuna</span>
+      </div>
+
+      <div class="h-chat ai-chat" data-chat>
+        <div class="ai-msg ai-msg-ai h-beat" data-step="q">
+          <span class="ai-msg-meta">AI · 1-savol</span>
+          <p class="text-navy" data-question-text>Testda «Buxoro» necha marta uchrashini COUNTIF bilan sanadingiz. Shart ikkita bo'lsa-chi: «Buxoro» va summa 1 mln dan katta?</p>
+          <button type="button" class="h-listen" data-listen aria-pressed="false" hidden>
+            <span aria-hidden="true">🔊</span> <span data-listen-label>Tinglash</span>
+          </button>
+        </div>
+
+        <div class="ai-msg ai-msg-me h-beat" data-step="a">
+          <span class="ai-msg-meta">Talaba</span>
+          <p class="h-typed"><span data-typed>Unda COUNTIFS kerak: =COUNTIFS(A:A;"Buxoro";B:B;"&gt;1000000"). COUNTIF faqat bitta shartni oladi.</span><span class="h-typed__caret" aria-hidden="true"></span><span class="h-typed__ghost" data-ghost aria-hidden="true"></span></p>
+        </div>
+
+        <div class="h-slot">
+          {% include "components/_ai_thinking.html" with id="ai-sample-think" %}
+          <div class="ai-msg ai-msg-score h-beat" data-step="score">
+            <span class="ai-msg-meta">AI bahosi · namuna</span>
+            <p class="text-2xl font-extrabold tabular-nums leading-none">4<span class="text-base font-bold text-navy/50">/5</span></p>
+            <p class="mt-1.5">COUNTIFS va formula to'g'ri. Diapazonlar bir xil uzunlikda bo'lishi kerakligi aytilmadi.</p>
+          </div>
+        </div>
+      </div>
+
+      <figcaption class="h-panel__foot">
+        <span>Namuna. Haqiqiy suhbat sizning test javoblaringiz bo'yicha tuziladi.</span>
+        <button type="button" class="h-replay" data-replay hidden><span aria-hidden="true">↻</span> Qayta ko'rish</button>
+      </figcaption>
+    </figure>
+
+    {# 2. Jonli mikrofon: faqat brauzer nutqni taniydi. Server, AI, saqlash yo'q. #}
+    <div class="h-panel h-voice" id="ai-voice">
+      <div class="h-panel__head">
+        <div class="min-w-0">
+          <p class="h-panel__title">Ovozni sinab ko'ring</p>
+          <p class="h-panel__sub">Ish beruvchi vakansiyani ovoz bilan aytadi, AI formani to'ldiradi</p>
+        </div>
+        <span class="ai-badge">Jonli</span>
+      </div>
+
+      <div class="h-voice__stage">
+        {% include "components/_mic.html" with id="home-mic" size="lg" target="#home-mic-text" label="Bosing va gapiring" label_on="Tinglayapman… to'xtatish" %}
+      </div>
+
+      <label for="home-mic-text" class="h-voice__label">Aytganingiz shu yerda chiqadi</label>
+      <textarea id="home-mic-text" class="h-voice__text" rows="3" placeholder="Namuna: «Buxoroda ofis menejeri kerak, Excel va ingliz tili B1 darajada»"></textarea>
+
+      <p class="h-voice__note">
+        <span aria-hidden="true">🔒</span>
+        Nutqni brauzeringiz taniydi. Bu yerda matn TALABO serveriga ham, AI ga ham yuborilmaydi va saqlanmaydi.
+      </p>
+      <a href="{% url 'accounts:employer_login' %}" class="h-voice__link">Haqiqiy vakansiya formasida sinash <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
 <section class="mt-16" aria-labelledby="roles-title">
   <h2 id="roles-title" class="h-h2">Rolingizni tanlang</h2>
   <p class="h-lead">Uch rol bitta brauzerda alohida ishlaydi: bir oynada talaba, boshqasida nazoratchi bo'lib kirish mumkin.</p>
   <div class="mt-6 grid gap-4 md:grid-cols-3">
-    {% include "accounts/_role_card.html" with title="Talaba" device="Telefon" text="Test topshiring, darajangizni oling va sizga mos ishlarni ko'ring." person=current_student login_url="accounts:student_login" home_url="accounts:student_profile" icon="student" accent="#1F7A73" %}
-    {% include "accounts/_role_card.html" with title="Ish beruvchi" device="Kompyuter" text="Vakansiya joylang va nomzodlarni tekshirilgan natija bo'yicha saralang." person=current_employer login_url="accounts:employer_login" home_url="jobs:vacancy_new" icon="employer" accent="#F5A623" accent_ink="#B5770F" %}
-    {% include "accounts/_role_card.html" with title="OTM nazoratchisi" device="Kompyuter xonasi" text="Seans oching va test sharoitini kuzating. Savol, javob va ball sizga ko'rinmaydi." person=current_proctor login_url="accounts:proctor_login" home_url="proctoring:session" icon="proctor" accent="#2BB673" accent_ink="#1E8A55" %}
+    {% include "accounts/_role_card.html" with title="Talaba" device="Telefon" text="Test topshiring, darajangizni oling va sizga mos ishlarni ko'ring." person=current_student login_url="accounts:student_login" home_url="accounts:student_profile" icon="student" accent="#1F7A73" ai1="AI suhbat" ai2="AI o'quv reja" %}
+    {% include "accounts/_role_card.html" with title="Ish beruvchi" device="Kompyuter" text="Vakansiya joylang va nomzodlarni tekshirilgan natija bo'yicha saralang." person=current_employer login_url="accounts:employer_login" home_url="jobs:vacancy_new" icon="employer" accent="#F5A623" accent_ink="#B5770F" ai1="Ovozli AI vakansiya" ai2="AI xulosa" %}
+    {% include "accounts/_role_card.html" with title="OTM nazoratchisi" device="Kompyuter xonasi" text="Seans oching va test sharoitini kuzating. Savol, javob va ball sizga ko'rinmaydi." person=current_proctor login_url="accounts:proctor_login" home_url="proctoring:session" icon="proctor" accent="#2BB673" accent_ink="#1E8A55" ai1="Natijaga odam tegolmaydi" %}
   </div>
 </section>
 

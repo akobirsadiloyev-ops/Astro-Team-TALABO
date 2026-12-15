@@ -102,3 +102,7 @@ class VacancyAnswer(models.Model):
 
     def __str__(self):
         return f"{self.application} · {self.question_id}"
+
+
+# «Taklif» modeli alohida modulda: jobs/offers.py. Django topishi uchun shu yerda import qilinadi.
+from .offers import Offer  # noqa: E402,F401

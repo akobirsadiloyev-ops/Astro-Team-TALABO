@@ -1,0 +1,29 @@
+{% load offer_tags %}{% offer_for vacancy student as offer %}
+<div class="offer mt-2" id="nomzod-{{ student.pk }}" data-offer>
+  {% if offer %}
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold {% if offer.status == 'accepted' %}bg-ok text-white{% elif offer.status == 'declined' %}bg-coral/10 text-navy{% else %}bg-teal/10 text-navy{% endif %}" role="status">
+        <span aria-hidden="true">{% if offer.status == 'accepted' %}✓{% elif offer.status == 'declined' %}✕{% else %}➤{% endif %}</span>
+        {{ offer.get_status_display }}
+      </span>
+      <span class="text-xs text-navy/55">{{ offer.created_at|date:"d.m.Y" }}{% if offer.responded_at %} · javob {{ offer.responded_at|date:"d.m.Y" }}{% endif %}</span>
+    </div>
+    {% if offer.message %}<p class="mt-1 text-sm text-navy/70 break-words">Xabar: {{ offer.message }}</p>{% endif %}
+  {% else %}
+    <details class="group">
+      <summary class="btn btn-primary cursor-pointer list-none text-sm [&::-webkit-details-marker]:hidden">Taklif yuborish</summary>
+      <form method="post" action="{% url 'jobs:offer_send' vacancy.pk student.pk %}" class="mt-2 space-y-2 max-w-lg" data-offer-form>
+        {% csrf_token %}
+        <label for="offer-msg-{{ student.pk }}" class="block text-sm font-semibold">Qisqa xabar <span class="font-normal text-navy/55">(ixtiyoriy)</span></label>
+        <textarea id="offer-msg-{{ student.pk }}" name="message" maxlength="500" rows="2"
+                  class="w-full rounded-xl border border-navy/15 bg-white p-2.5 text-sm focus:border-teal focus:outline-none"
+                  placeholder="Masalan: suhbatga keling, manzil va vaqtni yozamiz."></textarea>
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="submit" class="btn btn-primary text-sm">Yuborish</button>
+          <p class="text-sm text-coral" data-offer-error role="alert"></p>
+        </div>
+      </form>
+    </details>
+  {% endif %}
+</div>
+{% offer_script %}

@@ -3,6 +3,7 @@ from django.contrib import admin
 from config.readonly_admin import ReadOnlyAdmin, ReadOnlyInline
 
 from .models import Application, Vacancy, VacancyAnswer, VacancyQuestion, VacancyRequirement
+from .offers import Offer
 
 
 class VacancyRequirementInline(admin.TabularInline):
@@ -35,3 +36,9 @@ class ApplicationAdmin(ReadOnlyAdmin):
     list_display = ["student", "vacancy", "question_score", "created_at"]
     list_filter = ["vacancy"]
     inlines = [VacancyAnswerInline]
+
+
+@admin.register(Offer)
+class OfferAdmin(ReadOnlyAdmin):
+    list_display = ["vacancy", "student", "status", "created_at", "responded_at"]
+    list_filter = ["status"]

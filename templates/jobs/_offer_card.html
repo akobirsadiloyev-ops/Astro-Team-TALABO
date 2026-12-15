@@ -1,0 +1,23 @@
+{% load talabo %}<li class="rounded-card bg-white border {% if offer.is_open %}border-teal/40{% else %}border-navy/10{% endif %} p-4" data-offer>
+  <p class="text-xs font-semibold uppercase tracking-wider text-navy/55">{{ offer.vacancy.employer.name }}</p>
+  <p class="mt-0.5 font-semibold">{{ offer.vacancy.title }}</p>
+  <p class="text-sm text-navy/60">{% if offer.vacancy.is_remote %}Masofaviy{% else %}{{ offer.vacancy.city|default:offer.vacancy.region }}{% endif %} · {{ offer.vacancy.salary|som }}</p>
+  {% if offer.message %}<p class="mt-2 rounded-xl bg-page p-3 text-sm break-words">{{ offer.message }}</p>{% endif %}
+  {% if offer.is_open %}
+    <div class="mt-3 grid grid-cols-2 gap-2">
+      <form method="post" action="{% url 'tjobs:offer_respond' offer.pk %}" data-offer-form>
+        {% csrf_token %}<input type="hidden" name="action" value="accept"><input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" class="btn btn-primary w-full">Qabul qilish</button>
+      </form>
+      <form method="post" action="{% url 'tjobs:offer_respond' offer.pk %}" data-offer-form data-confirm="Taklifni rad etasizmi?">
+        {% csrf_token %}<input type="hidden" name="action" value="decline"><input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" class="btn btn-ghost w-full">Rad etish</button>
+      </form>
+    </div>
+    <p class="mt-2 text-sm text-coral" data-offer-error role="alert"></p>
+  {% else %}
+    <p class="mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold {% if offer.status == 'accepted' %}bg-ok text-white{% else %}bg-navy/5 text-navy/70{% endif %}" role="status">
+      <span aria-hidden="true">{% if offer.status == 'accepted' %}✓{% else %}✕{% endif %}</span> {{ offer.student_label }}{% if offer.responded_at %} · {{ offer.responded_at|date:"d.m.Y" }}{% endif %}
+    </p>
+  {% endif %}
+</li>

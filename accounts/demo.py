@@ -95,7 +95,7 @@ def reset_demo():
             for question, ans in zip(questions, app_row["answers"]):
                 VacancyAnswer.objects.create(
                     application=application, question=question, answer=ans["answer"],
-                    score=ans.get("score"), comment=ans.get("comment", ""),
+                    score=ans.get("score"), comment=ans.get("comment", ""), met=ans.get("met", []),
                 )
                 if ans.get("score") is not None:
                     scores.append(ans["score"])

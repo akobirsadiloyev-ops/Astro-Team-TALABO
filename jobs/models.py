@@ -95,6 +95,8 @@ class VacancyAnswer(models.Model):
     answer = models.TextField("javob")
     score = models.PositiveSmallIntegerField("ball (0–5)", null=True, blank=True, validators=[MaxValueValidator(5)])
     comment = models.TextField("izoh", blank=True)
+    # AI ko'rsatgan, ish beruvchi mezonidan bajarilgan bandlar. Baho bo'lmasa bo'sh.
+    met = models.JSONField("bajarilgan mezonlar", default=list, blank=True)
 
     class Meta:
         verbose_name = "korxona savoliga javob"

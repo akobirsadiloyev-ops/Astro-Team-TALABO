@@ -28,6 +28,8 @@ class QuestionFormulaTests(TestCase):
 
     def apply_post(self, answer="Avval umumiy yuklamani hisoblayman, sim kesimi va avtomat nominalini solishtiraman."):
         q = self.electric.questions.first()
+        # Vaqtni server sahifa ochilganda boshlaydi.
+        self.client.get(reverse("tjobs:apply", args=[self.electric.pk]))
         return self.client.post(
             reverse("tjobs:apply", args=[self.electric.pk]),
             {"cond_height": "1", "cond_heavy": "1", f"q_{q.pk}": answer},

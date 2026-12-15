@@ -109,6 +109,7 @@
   <div class="mt-6 pt-6 border-t border-navy/10 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
     <fieldset>
       <legend class="text-sm font-semibold">Ish sharoiti</legend>
+      <p class="text-xs text-navy/55 mt-0.5">Nomzod har biriga «Tayyorman» yoki «Tayyor emasman» deydi. Siz buni «O'zi bildirgan» belgisi bilan ko'rasiz, foizga kirmaydi.</p>
       <div class="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
         {% for value, label in condition_choices %}
           <label class="flex items-center gap-3 min-h-[44px] cursor-pointer">
@@ -121,18 +122,19 @@
 
     <fieldset>
       <legend class="text-sm font-semibold">Korxona savollari (ixtiyoriy, 3 tagacha)</legend>
-      <p class="text-xs text-navy/55 mt-0.5">Jins, yosh, oila va sog'liq haqida savol berilmaydi.</p>
+      <p class="text-xs text-navy/55 mt-0.5">Nomzod 90 soniyada javob yozadi. AI javobni siz yozgan mezon bo'yicha 0–5 baholaydi, natija reytingga 30% ta'sir qiladi. Mezonsiz savol saqlanmaydi.</p>
       {% for msg in question_errors %}<p class="mt-2 text-sm text-coral">✕ {{ msg }}</p>{% endfor %}
       <div class="mt-3 space-y-3">
         {% for text, rubric in question_rows %}
           <div class="vq-row grid gap-2 sm:grid-cols-2">
             <input type="text" name="vq_text" value="{{ text }}" maxlength="500" aria-label="Savol {{ forloop.counter }}" placeholder="Savol {{ forloop.counter }}"
-                   class="rounded-xl border border-navy/20 bg-page px-4 h-12 focus:outline-none focus:ring-2 focus:ring-teal">
+                   class="rounded-xl border {% if rubric and not text %}border-coral{% else %}border-navy/20{% endif %} bg-page px-4 h-12 focus:outline-none focus:ring-2 focus:ring-teal">
             <input type="text" name="vq_rubric" value="{{ rubric }}" maxlength="1000" aria-label="Savol {{ forloop.counter }} mezoni" placeholder="Yaxshi javobda nima bo'lishi kerak"
                    class="rounded-xl border {% if text and not rubric %}border-coral{% else %}border-navy/20{% endif %} bg-page px-4 h-12 focus:outline-none focus:ring-2 focus:ring-teal">
           </div>
         {% endfor %}
       </div>
+      <p class="mt-2 text-xs text-navy/65"><span class="font-semibold">Eslatma:</span> jins, yosh, oila va sog'liq haqida savol berilmaydi.</p>
     </fieldset>
   </div>
 

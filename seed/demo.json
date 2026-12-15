@@ -47,9 +47,9 @@
      "questions": [{"text": "Xonadonda kechqurun hamma asbob yoqilganda avtomat uzilib qolyapti. Nima qilasiz?",
                     "rubric": "umumiy yuklamani hisoblash yoki o'lchash, sim kesimi va avtomat nominalini solishtirish, avtomatni shunchaki kattasiga almashtirmaslik"}],
      "applications": [
-       {"student": "demo-jasur", "conditions": {"height": true, "heavy": true}, "answers": [{"answer": "Avval yoqilgan asboblarning umumiy quvvatini hisoblab, tokni o'lchayman. Sim kesimi va avtomat nominalini solishtiraman. Avtomatni shunchaki kattasiga almashtirmayman, kerak bo'lsa liniyani ajrataman.", "score": 5, "comment": "Yuklama, sim kesimi va avtomat nominali hisobga olingan."}]},
-       {"student": "demo-bekzod", "conditions": {"height": true, "heavy": true}, "answers": [{"answer": "Qaysi asboblar ko'p tok olishini tekshiraman, avtomat nominalini ko'raman va yuklamani ikki liniyaga bo'laman.", "score": 3, "comment": "Yuklama tekshirilgan, sim kesimi aytilmagan."}]},
-       {"student": "demo-otabek", "conditions": {"height": true, "heavy": false}, "answers": [{"answer": "Avtomatni kattaroq nominalga almashtiraman, keyin uzilmaydi. Kerak bo'lsa simlarni ham tekshiraman.", "score": 2, "comment": "Avtomatni kattasiga almashtirish xavfli."}]}
+       {"student": "demo-jasur", "conditions": {"height": true, "heavy": true}, "answers": [{"answer": "Avval yoqilgan asboblarning umumiy quvvatini hisoblab, tokni o'lchayman. Sim kesimi va avtomat nominalini solishtiraman. Avtomatni shunchaki kattasiga almashtirmayman, kerak bo'lsa liniyani ajrataman.", "score": 5, "comment": "Yuklama, sim kesimi va avtomat nominali hisobga olingan.", "met": ["umumiy yuklamani hisoblash yoki o'lchash", "sim kesimi va avtomat nominalini solishtirish", "avtomatni shunchaki kattasiga almashtirmaslik"]}]},
+       {"student": "demo-bekzod", "conditions": {"height": true, "heavy": true}, "answers": [{"answer": "Qaysi asboblar ko'p tok olishini tekshiraman, avtomat nominalini ko'raman va yuklamani ikki liniyaga bo'laman.", "score": 3, "comment": "Yuklama tekshirilgan, sim kesimi aytilmagan.", "met": ["umumiy yuklamani hisoblash yoki o'lchash", "avtomatni shunchaki kattasiga almashtirmaslik"]}]},
+       {"student": "demo-otabek", "conditions": {"height": true, "heavy": false}, "answers": [{"answer": "Avtomatni kattaroq nominalga almashtiraman, keyin uzilmaydi. Kerak bo'lsa simlarni ham tekshiraman.", "score": 2, "comment": "Avtomatni kattasiga almashtirish xavfli.", "met": ["simlarni tekshirish (qisman)"]}]}
      ]}
   ],
   "proctors": [

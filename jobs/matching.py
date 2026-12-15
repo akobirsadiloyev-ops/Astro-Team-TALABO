@@ -13,6 +13,8 @@ from fractions import Fraction
 
 from skills.models import SkillResult
 
+from .forms import CONDITIONS, condition_label
+
 SKILLS_WEIGHT = 60    # talab qilingan ko'nikmalardan nechtasi yetgani
 TRUST_WEIGHT = 30     # o'rtacha ishonch balli
 REGION_WEIGHT = 10    # viloyat mos yoki ish masofaviy
@@ -129,6 +131,25 @@ class Match:
     def all_proctored(self):
         return bool(self.rows) and all(r.proctored for r in self.rows)
 
+    @property
+    def answers(self):
+        """Korxona savollariga javoblar, savol tartibida (baho, izoh, bajarilgan mezonlar bilan)."""
+        if not self.application:
+            return []
+        return sorted(self.application.answers.all(), key=lambda a: (a.question.order, a.question_id))
+
+    @property
+    def scored_answers(self):
+        return [a for a in self.answers if a.score is not None]
+
+    @property
+    def condition_rows(self):
+        """Nomzodning o'zi bildirgani: [(nom, tayyor)], CONDITIONS tartibida. Ballga kirmaydi."""
+        given = (self.application.conditions or {}) if self.application else {}
+        order = [code for code, _ in CONDITIONS]
+        codes = sorted(given, key=lambda c: order.index(c) if c in order else len(order))
+        return [(condition_label(code), bool(given[code])) for code in codes]
+
 
 def round_half_up(value):
     """Oddiy yaxlitlash, 0,5 yuqoriga. Python round() 94,5 ni 94 qiladi, bu TZ ga zid."""
@@ -146,25 +167,35 @@ def build_match(student, requirements, results_by_skill, vacancy):
     return Match(student=student, rows=rows, region_ok=same_region(student.region, vacancy.region), is_remote=vacancy.is_remote)
 
 
-def answers_k(application):
-    """K: baholangan javoblar o'rtachasi, 0–5 dan 0–100 ga. Baho yo'q bo'lsa None."""
-    scores = [a.score for a in application.answers.all() if a.score is not None]
-    if not scores:
+def answers_k(application, question_count=None):
+    """K: javoblar bahosining o'rtachasi, 0–5 dan 0–100 ga.
+
+    Bitta javob ham baholanmagan bo'lsa (AI javob bermagan) yoki savol javobsiz qolgan bo'lsa None:
+    nomzod «Javob kutilmoqda» guruhiga tushadi, qisman baho bilan K to'qilmaydi.
+    """
+    answers = list(application.answers.all())
+    if not answers or any(a.score is None for a in answers):
         return None
-    return Fraction(sum(scores) * TRUST_MAX, len(scores) * ANSWER_MAX)
+    if question_count is not None and len(answers) < question_count:
+        return None
+    return Fraction(sum(a.score for a in answers) * TRUST_MAX, len(answers) * ANSWER_MAX)
 
 
 def attach_questions(matches, vacancy):
     """Savolli vakansiyada har nomzodga arizasi va K biriktiriladi."""
-    if not vacancy.questions.exists():
-        return matches
     from jobs.models import Application
 
-    apps = {a.student_id: a for a in Application.objects.filter(vacancy=vacancy).prefetch_related("answers")}
+    question_count = vacancy.questions.count()
+    apps = {
+        a.student_id: a
+        for a in Application.objects.filter(vacancy=vacancy).prefetch_related("answers__question")
+    }
     for m in matches:
-        m.has_questions = True
+        # Ish sharoitiga javob («O'zi bildirgan») savolsiz vakansiyada ham ko'rinadi, foizga ta'sir qilmaydi.
         m.application = apps.get(m.student.pk)
-        m.k_raw = answers_k(m.application) if m.application else None
+        if question_count:
+            m.has_questions = True
+            m.k_raw = answers_k(m.application, question_count) if m.application else None
     return matches
 
 

@@ -7,13 +7,28 @@ from .models import Vacancy
 
 MAX_REQUIREMENTS = 5
 MAX_QUESTIONS = 3
+# Jismoniy sharoit (TZ: og'ir yuk, balandlik, tungi smena, ochiq havo). Ballga aylanmaydi:
+# nomzod «Tayyorman» yoki «Tayyor emasman» deydi, ish beruvchi «O'zi bildirgan» deb ko'radi.
+# Yagona ro'yxat: forma, ariza sahifasi va «Nega mos?» shu nomlarni ishlatadi.
 CONDITIONS = [
-    ("heavy", "Og'ir yuk"),
+    ("heavy", "Og'ir yuk ko'tarish"),
     ("height", "Balandlikda ishlash"),
     ("night", "Tungi smena"),
-    ("outdoor", "Ochiq havoda"),
+    ("outdoor", "Ochiq havoda ishlash"),
 ]
-RUBRIC_ERROR = "Har savolga «yaxshi javobda nima bo'lishi kerak» mezonini yozing."
+CONDITION_LABELS = dict(CONDITIONS)
+RUBRIC_ERROR = "Har savolga «yaxshi javobda nima bo'lishi kerak» mezonini yozing. Mezonsiz savol saqlanmaydi."
+TEXT_ERROR = "Mezon yozilgan, lekin savolning o'zi yo'q."
+
+
+def condition_label(code):
+    return CONDITION_LABELS.get(code, code)
+
+
+def known_conditions(codes):
+    """Faqat ro'yxatdagi sharoitlar, tartib CONDITIONS bo'yicha, takrorsiz."""
+    codes = set(codes or [])
+    return [code for code, _ in CONDITIONS if code in codes]
 
 
 class VacancyForm(forms.ModelForm):
@@ -69,8 +84,11 @@ def parse_questions(post):
         text, rubric = text.strip()[:500], rubric.strip()[:1000]
         if not text and not rubric:
             continue
-        if not text or not rubric:
-            if RUBRIC_ERROR not in errors:
-                errors.append(RUBRIC_ERROR)
+        if not rubric and RUBRIC_ERROR not in errors:
+            errors.append(RUBRIC_ERROR)
+        if not text and TEXT_ERROR not in errors:
+            errors.append(TEXT_ERROR)
         rows.append((text, rubric))
+    if len(rows) > MAX_QUESTIONS:
+        errors.append(f"Ko'pi bilan {MAX_QUESTIONS} ta savol.")
     return rows[:MAX_QUESTIONS], errors

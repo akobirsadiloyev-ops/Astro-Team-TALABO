@@ -1,43 +1,239 @@
 {% extends "base.html" %}
+{% load talabo static %}
+
 {% block title %}Ariza · {{ vacancy.title }} · TALABO{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/student.css' %}">{% endblock %}
+{% block bar_width %}max-w-xl{% endblock %}
+{% block main_width %}max-w-xl{% endblock %}
+
+{% block header_right %}
+  {% include "accounts/_role_bar.html" with role_label="Talaba" role_name=student.full_name logout_url="accounts:student_logout" %}
+{% endblock %}
+
 {% block content %}
-<h1 class="text-xl font-semibold">{{ vacancy.title }}</h1>
-<p class="text-sm opacity-70 mb-4">{{ vacancy.employer.name }}</p>
-{% for e in errors %}<p class="text-red-600 text-sm" role="alert">{{ e }}</p>{% endfor %}
-<form method="post">
+<a href="{% url 'tjobs:student_jobs' %}" class="inline-flex items-center gap-1 min-h-[44px] text-sm font-semibold text-teal hover:underline">← Ishlar</a>
+
+<section class="st-card p-4 sm:p-5 anim-fade-up">
+  <p class="text-xs font-semibold uppercase tracking-wider text-teal">Ariza</p>
+  <h1 class="mt-1 !text-xl sm:!text-2xl !leading-snug">{{ vacancy.title }}</h1>
+  <p class="mt-1 text-sm text-navy/65">{{ vacancy.employer.name }} · {% if vacancy.is_remote %}Masofaviy{% else %}{{ vacancy.city|default:vacancy.region }}{% endif %} · {{ vacancy.salary|som }}</p>
+  <ol class="mt-3 flex flex-wrap gap-1.5 text-xs font-semibold text-navy/70">
+    {% if conditions %}<li class="rounded-full bg-page px-2.5 py-1">Ish sharoiti · {{ conditions|length }}</li>{% endif %}
+    {% if questions %}<li class="rounded-full bg-page px-2.5 py-1">Korxona savollari · {{ questions|length }}</li>{% endif %}
+  </ol>
+</section>
+
+{% if previous %}
+  <p class="mt-3 rounded-card border border-navy/10 bg-white px-4 py-3 text-sm text-navy/75">
+    Siz bu ishga ariza yuborgansiz. Qayta yuborsangiz, eski javoblaringiz yangisiga almashadi.
+  </p>
+{% endif %}
+
+{% if questions and not ai_enabled %}
+  <p class="mt-3 rounded-card border border-amber/50 bg-amber/10 px-4 py-3 text-sm" role="alert">
+    AI ulanmagan: javobingiz saqlanadi, lekin baholanmaydi. Ish beruvchi sizni «Javob kutilmoqda» guruhida ko'radi, soxta baho qo'yilmaydi.
+  </p>
+{% endif %}
+
+{% if errors %}
+  <div class="mt-3 rounded-card border border-coral/40 bg-coral/10 px-4 py-3 text-sm space-y-1" role="alert">
+    {% for e in errors %}<p><span class="text-coral font-bold">✕</span> {{ e }}</p>{% endfor %}
+  </div>
+{% endif %}
+
+<form method="post" id="apply-form" class="mt-4" novalidate
+      data-remaining="{{ remaining }}" data-limit="{{ time_limit }}" data-min="{{ min_chars }}" data-max="{{ max_chars }}"
+      data-ai="{% if ai_enabled %}1{% else %}0{% endif %}">
   {% csrf_token %}
-  {% if conditions %}
-  <h2 class="font-semibold mt-4 mb-2">Ish sharoiti</h2>
-  {% for c in conditions %}
-  <fieldset class="border rounded-lg p-3 mb-2">
-    <legend class="px-1">{{ c.label }}</legend>
-    <label class="mr-4"><input type="radio" name="cond_{{ c.code }}" value="1" required> Tayyorman</label>
-    <label><input type="radio" name="cond_{{ c.code }}" value="0"> Tayyor emasman</label>
-  </fieldset>
-  {% endfor %}
-  {% endif %}
+
   {% if questions %}
-  <h2 class="font-semibold mt-4 mb-2">Korxona savollari</h2>
-  <p class="text-sm opacity-70 mb-2">Har bir javob {{ min_chars }}–{{ max_chars }} belgi. Nusxa qo'yish o'chirilgan. Vaqt: <span id="timer">{{ seconds }}</span> s</p>
-  {% for q in questions %}
-  <label class="block mb-3">
-    <span class="block mb-1">{{ q.text }}</span>
-    <textarea name="q_{{ q.pk }}" rows="4" minlength="{{ min_chars }}" maxlength="{{ max_chars }}" required
-      class="w-full border rounded-lg p-2" onpaste="event.preventDefault()" ondrop="event.preventDefault()"></textarea>
-  </label>
-  {% endfor %}
+    <div class="st-panel sticky top-16 z-20 -mx-4 px-4 pt-2 pb-3 backdrop-blur border-b border-navy/5">
+      <div class="flex items-center justify-between gap-3">
+        <span class="text-sm font-semibold text-navy/70 leading-tight">Javob uchun vaqt<br><span class="text-xs font-medium text-navy/55">Har savolga {{ seconds_per_question }} soniya</span></span>
+        <span id="timer" class="st-timer font-mono text-4xl font-extrabold tabular-nums" role="timer" aria-live="off">{{ remaining|mmss }}</span>
+      </div>
+      <div class="mt-2 h-1.5 rounded-full bg-navy/10 overflow-hidden" aria-hidden="true">
+        <div id="timebar" class="h-full bg-teal transition-[width] duration-1000 ease-linear" style="width: {% widthratio remaining time_limit 100 %}%"></div>
+      </div>
+    </div>
   {% endif %}
-  <button type="submit" class="w-full mt-4 rounded-lg px-4 py-3 bg-black text-white font-semibold">Ariza yuborish</button>
+
+  {% if conditions %}
+    <section class="mt-4 anim-fade-up anim-delay-1" aria-labelledby="cond-title">
+      <h2 id="cond-title" class="text-sm font-semibold uppercase tracking-wider text-navy/60">Ish sharoiti</h2>
+      <p class="mt-1 text-sm text-navy/65">Kuch va chidamlilikni test o'lchamaydi. O'zingiz bildirasiz, foizga ta'sir qilmaydi. Haqiqiy tekshiruv korxonadagi sinov kunida.</p>
+      <div class="mt-3 space-y-2.5">
+        {% for c in conditions %}
+          <fieldset class="st-card p-3 sm:p-4" data-cond>
+            <legend class="sr-only">{{ c.label }}</legend>
+            <p class="font-semibold" aria-hidden="true">{{ c.label }}</p>
+            <div class="mt-2 grid grid-cols-2 gap-2">
+              <div class="pick relative">
+                <input type="radio" name="cond_{{ c.code }}" id="cond_{{ c.code }}_1" value="1" {% if c.value == "1" %}checked{% endif %}>
+                <label for="cond_{{ c.code }}_1" class="flex items-center gap-2 rounded-xl border-2 border-navy/10 bg-white px-3 min-h-[48px] font-semibold">
+                  <span class="pick-check w-6 h-6 shrink-0 rounded-full border-2 border-navy/25 flex items-center justify-center text-xs font-bold" aria-hidden="true">✓</span>Tayyorman
+                </label>
+              </div>
+              <div class="pick relative">
+                <input type="radio" name="cond_{{ c.code }}" id="cond_{{ c.code }}_0" value="0" {% if c.value == "0" %}checked{% endif %}>
+                <label for="cond_{{ c.code }}_0" class="flex items-center gap-2 rounded-xl border-2 border-navy/10 bg-white px-3 min-h-[48px] font-semibold">
+                  <span class="pick-check w-6 h-6 shrink-0 rounded-full border-2 border-navy/25 flex items-center justify-center text-xs font-bold" aria-hidden="true">✕</span>Tayyor emasman
+                </label>
+              </div>
+            </div>
+          </fieldset>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if questions %}
+    <section class="mt-6 anim-fade-up anim-delay-2" aria-labelledby="q-title">
+      <h2 id="q-title" class="text-sm font-semibold uppercase tracking-wider text-navy/60">Korxona savollari</h2>
+      <p class="mt-1 text-sm text-navy/65">O'z so'zingiz bilan yozing yoki ovoz bilan ayting. Har javob {{ min_chars }}–{{ max_chars }} belgi, nusxa qo'yish o'chirilgan. AI javobni ish beruvchi mezoni bo'yicha 0–5 baholaydi.</p>
+      <div class="mt-3 space-y-3">
+        {% for item in questions %}
+          <div class="st-qcard">
+            <p class="text-xs font-semibold uppercase tracking-wider text-teal">{{ forloop.counter }}-savol</p>
+            <label for="{{ item.field }}" class="mt-1 block text-lg font-semibold leading-snug">{{ item.q.text }}</label>
+            <textarea id="{{ item.field }}" name="{{ item.field }}" rows="4" maxlength="{{ max_chars }}" data-answer
+                      onpaste="return false" ondrop="return false" autocomplete="off" spellcheck="false"
+                      class="mt-3 w-full rounded-xl border border-navy/20 bg-page p-3 text-navy focus:bg-white focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/30"
+                      placeholder="Javobingiz…">{{ item.value }}</textarea>
+            <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+              {% include "components/_mic.html" with id=item.mic_id label="Ovoz bilan aytish" label_on="Tinglayapman… to'xtatish" %}
+              <p class="text-sm text-navy/60"><span id="{{ item.field }}-count" class="font-semibold text-navy">0</span>/{{ max_chars }} · kamida {{ min_chars }}</p>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if not conditions and not questions %}
+    <p class="mt-2 text-sm text-navy/65">Bu ishda qo'shimcha savol yo'q. Ariza moslik foizingiz bilan yuboriladi.</p>
+  {% endif %}
+
+  <div class="sticky bottom-0 -mx-4 px-4 pt-4 pb-4 mt-4 bg-gradient-to-t from-page via-page to-page/0 space-y-2">
+    <p id="apply-hint" class="text-sm font-medium text-coral" role="alert" hidden></p>
+    {% include "components/_ai_thinking.html" with id="apply-thinking" %}
+    <a id="restart" href="{% url 'tjobs:apply' vacancy.pk %}" class="btn btn-ghost w-full" hidden>Qaytadan boshlash</a>
+    <button type="submit" id="submit-btn" class="btn btn-primary w-full">Ariza yuborish</button>
+  </div>
 </form>
 {% endblock %}
-{% block scripts %}{% if questions %}
+
+{% block scripts %}
 <script>
 (function () {
-  var left = {{ seconds }}, el = document.getElementById("timer");
-  var t = setInterval(function () {
-    left -= 1; if (el) el.textContent = Math.max(left, 0);
-    if (left <= 0) { clearInterval(t); document.querySelectorAll("textarea").forEach(function (a) { a.readOnly = true; }); }
-  }, 1000);
+  var AI = window.TalaboAI;
+  var form = document.getElementById("apply-form");
+  if (!form) return;
+  var btn = document.getElementById("submit-btn");
+  var hint = document.getElementById("apply-hint");
+  var thinkingEl = document.getElementById("apply-thinking");
+  var restart = document.getElementById("restart");
+  var min = parseInt(form.dataset.min, 10), max = parseInt(form.dataset.max, 10);
+  var areas = Array.prototype.slice.call(form.querySelectorAll("textarea[data-answer]"));
+  var mics = [];
+  var sent = false, timeUp = false;
+
+  function showHint(text) { hint.textContent = text || ""; hint.hidden = !text; }
+
+  // Nusxa qo'yish o'chirilgan: paste, sudrab tashlash va brauzer orqali qo'yish. Ovoz bilan aytish mumkin.
+  function blockPaste(e) { e.preventDefault(); showHint("Nusxa qo'yish o'chirilgan. O'zingiz yozing yoki ovoz bilan ayting."); }
+
+  areas.forEach(function (area) {
+    var counter = document.getElementById(area.id + "-count");
+    function update() {
+      if (timeUp && area.dataset.locked !== undefined && area.value !== area.dataset.locked) area.value = area.dataset.locked;
+      if (area.value.length > max) area.value = area.value.slice(0, max);
+      var n = area.value.trim().length;
+      counter.textContent = n;
+      counter.classList.toggle("text-ok", n >= min);
+      counter.classList.toggle("text-navy", n < min);
+    }
+    area.addEventListener("paste", blockPaste);
+    area.addEventListener("drop", blockPaste);
+    area.addEventListener("beforeinput", function (e) {
+      if (/^insertFrom(Paste|Drop|Yank)/.test(e.inputType || "")) blockPaste(e);
+    });
+    area.addEventListener("input", function () { update(); if (!timeUp) showHint(""); });
+    update();
+    var micBtn = document.getElementById(area.id + "-mic");
+    if (AI && micBtn) {
+      var ctl = AI.mic(micBtn, { target: area });
+      if (ctl) mics.push(ctl);
+    }
+  });
+
+  function problem() {
+    var sets = form.querySelectorAll("[data-cond]");
+    for (var i = 0; i < sets.length; i++) {
+      if (!sets[i].querySelector("input:checked")) {
+        return { el: sets[i].querySelector("input"), text: "«" + sets[i].querySelector("legend").textContent + "»: «Tayyorman» yoki «Tayyor emasman»ni tanlang." };
+      }
+    }
+    for (var j = 0; j < areas.length; j++) {
+      var n = areas[j].value.trim().length;
+      if (n < min || n > max) return { el: areas[j], text: (j + 1) + "-savol: javob " + min + "–" + max + " belgi bo'lishi kerak (hozir " + n + ")." };
+    }
+    return null;
+  }
+
+  form.addEventListener("submit", function (e) {
+    if (sent) { e.preventDefault(); return; }
+    var p = problem();
+    if (p) { e.preventDefault(); showHint(p.text); if (p.el && !timeUp) p.el.focus(); return; }
+    sent = true;
+    mics.forEach(function (m) { m.stop(); });
+    showHint("");
+    btn.disabled = true;
+    btn.textContent = "Yuborilmoqda…";
+    if (AI) {
+      var text = !areas.length ? "Yuborilmoqda…" : (form.dataset.ai === "1" ? "AI tahlil qilyapti…" : "Yuborilmoqda… AI ulanmagan, javob baholanmaydi.");
+      AI.thinking(thinkingEl, true, text);
+    }
+  });
+
+  // Vaqt: server bergan qolgan soniyadan. Tugasa javob qulflanadi; to'g'ri bo'lsa o'zi yuboriladi.
+  var timer = document.getElementById("timer");
+  if (!timer || !areas.length) return;
+  var bar = document.getElementById("timebar");
+  var limit = parseInt(form.dataset.limit, 10) || 90;
+  var deadline = Date.now() + (parseInt(form.dataset.remaining, 10) || 0) * 1000;
+  var tickId = 0;
+
+  function lock() {
+    timeUp = true;
+    mics.forEach(function (m) { m.stop(); });
+    form.querySelectorAll("[data-mic]").forEach(function (b) { b.disabled = true; });
+    areas.forEach(function (a) { a.dataset.locked = a.value; a.readOnly = true; });
+    var p = problem();
+    if (!p) {
+      if (form.requestSubmit) form.requestSubmit(btn); else { btn.click(); }
+      return;
+    }
+    if (p.el && p.el.tagName === "TEXTAREA") {
+      showHint("Vaqt tugadi. " + p.text + " Qaytadan boshlang.");
+      btn.disabled = true;
+      restart.hidden = false;
+    } else {
+      showHint("Vaqt tugadi, javob qulflandi. Ish sharoitini tanlab, darhol «Ariza yuborish»ni bosing.");
+    }
+  }
+
+  function tick() {
+    var left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    timer.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+    if (bar) bar.style.width = Math.min(100, left / limit * 100) + "%";
+    var low = left <= 15;
+    timer.classList.toggle("is-low", low);
+    if (bar) { bar.classList.toggle("bg-coral", low); bar.classList.toggle("bg-teal", !low); }
+    if (left <= 0) { clearInterval(tickId); if (!sent) lock(); }
+  }
+  tickId = setInterval(tick, 250);
+  tick();
 })();
 </script>
-{% endif %}{% endblock %}
+{% endblock %}

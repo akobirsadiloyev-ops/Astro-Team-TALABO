@@ -2,6 +2,7 @@
 {% block title %}Ishlar · TALABO{% endblock %}
 {% block content %}
 <h1 class="text-xl font-semibold mb-4">Sizga mos ishlar</h1>
+{% load guide %}{% guide_card student %}
 {% for c in cards %}
 <article class="border rounded-xl p-4 mb-3">
   <div class="flex items-start justify-between gap-3">
@@ -17,6 +18,7 @@
     {% endfor %}
   </ul>
   <a class="inline-block mt-3 underline" href="{% url 'tjobs:apply' c.vacancy.pk %}">{% if c.applied %}Arizani yangilash{% else %}Ariza berish{% endif %}</a>
+  <a class="inline-block mt-3 ml-4 underline" href="{% url 'tjobs:analysis' c.vacancy.pk %}">Tahlil</a>
 </article>
 {% empty %}
 <p>Hozircha faol vakansiya yo'q.</p>

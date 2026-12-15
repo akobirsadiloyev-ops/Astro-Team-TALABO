@@ -1,0 +1,28 @@
+{% comment %}
+AI izohi bloki. ai.state: done, off (kalit yo'q), failed (AI javob bermadi), wait (JS so'raydi), none (kamchilik yo'q).
+Kod tahlili har holatda ko'rinadi, bu blok faqat qo'shimcha izoh.
+{% endcomment %}
+{% if ai.state == "done" %}
+  <div class="rounded-xl bg-page p-3" data-ai-state="done">
+    <span class="ai-badge">AI izohi</span>
+    <p class="mt-2 text-sm leading-relaxed">{{ ai.data.text }}</p>
+    {% if ai.data.steps %}
+      <ol class="mt-2 list-decimal pl-5 text-sm space-y-1">
+        {% for step in ai.data.steps %}<li>{{ step }}</li>{% endfor %}
+      </ol>
+    {% endif %}
+    <p class="mt-2 text-xs text-navy/50">AI faqat izoh yozadi. Foiz va darajani kod hisoblaydi.</p>
+  </div>
+{% elif ai.state == "off" %}
+  <p class="text-sm text-navy/70" data-ai-state="off">AI izohi: AI ulanmagan. Yuqoridagi tahlilni kod hisobladi.</p>
+{% elif ai.state == "failed" %}
+  <div class="text-sm text-navy/70" data-ai-state="failed">
+    <p>AI izohi: AI hozir javob bermadi. Yuqoridagi tahlilni kod hisobladi.</p>
+    <button type="button" class="mt-1 inline-flex items-center min-h-[44px] font-semibold text-teal hover:underline" data-ai-retry>Qayta so'rash</button>
+  </div>
+{% elif ai.state == "wait" %}
+  <div data-ai-wait data-ai-state="wait">
+    {% include "components/_ai_thinking.html" with id="ai-thinking" show=True text="AI tahlil qilyapti…" %}
+    <noscript><a class="ml-2 text-sm font-semibold text-teal hover:underline" href="?izoh=1">AI izohini ko'rish</a></noscript>
+  </div>
+{% endif %}
